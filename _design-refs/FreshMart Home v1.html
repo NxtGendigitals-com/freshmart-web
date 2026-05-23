@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>FreshMart — Fresh groceries in 10 minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cat-primary:#1B5E20;
+    --cat-primary-hover:#154A19;
+    --cat-bg:#E8F5E9;
+    --cat-bg-strong:#D7ECD9;
+    --ink:#0E1411;
+    --ink-2:#3a4541;
+    --ink-3:#6b7771;
+    --line:#ECECEC;
+    --line-2:#F4F4F4;
+    --bg:#FBFBFA;
+    --white:#FFFFFF;
+    --strike:#9aa3a0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"cv11","ss01";
+    transition:background .25s ease;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+  /* ===================== NAVBAR ===================== */
+  .nav{
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:50;
+  }
+  .nav-inner{
+    max-width:1440px;margin:0 auto;
+    height:72px;padding:0 32px;
+    display:grid;
+    grid-template-columns:auto auto 1fr auto;
+    gap:24px;align-items:center;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-weight:800;font-size:22px;letter-spacing:-0.02em;
+  }
+  .logo-mark{
+    width:34px;height:34px;border-radius:10px;
+    background:var(--cat-primary);
+    display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:16px;
+    transition:background .25s ease;
+    position:relative;overflow:hidden;
+  }
+  .logo-mark::after{
+    content:"";position:absolute;inset:auto -6px -10px auto;
+    width:18px;height:18px;border-radius:50%;
+    background:rgba(255,255,255,.18);
+  }
+  .logo-text{font-size:20px}
+  .logo-text span{color:var(--cat-primary);transition:color .25s ease}
+
+  .loc{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border:1px solid var(--line);border-radius:12px;
+    min-width:220px;background:var(--white);cursor:pointer;
+  }
+  .loc:hover{border-color:#d8dcd9}
+  .loc-pin{
+    width:22px;height:22px;border-radius:50%;
+    background:var(--cat-bg);color:var(--cat-primary);
+    display:grid;place-items:center;flex-shrink:0;
+    transition:background .25s ease,color .25s ease;
+  }
+  .loc-text{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+  .loc-text .l1{font-size:11px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+  .loc-text .l2{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .chev{margin-left:auto;color:var(--ink-3)}
+
+  .search{
+    display:flex;align-items:center;gap:12px;
+    background:#F5F6F4;border:1px solid transparent;
+    border-radius:14px;padding:0 16px;height:48px;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .search:focus-within{background:#fff;border-color:var(--cat-primary)}
+  .search svg{color:var(--ink-3);flex-shrink:0}
+  .search input{
+    border:none;outline:none;background:transparent;
+    flex:1;font-size:15px;color:var(--ink);height:100%;
+    font-family:inherit;
+  }
+  .search input::placeholder{color:var(--ink-3)}
+  .search-kbd{
+    font-size:11px;color:var(--ink-3);
+    border:1px solid var(--line);border-radius:6px;
+    padding:2px 6px;font-family:'Inter',monospace;
+  }
+
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;
+    border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;color:var(--ink);
+    position:relative;
+  }
+  .icon-btn:hover{border-color:#d8dcd9}
+  .cart-count{
+    position:absolute;top:-4px;right:-4px;
+    min-width:18px;height:18px;padding:0 5px;
+    border-radius:9px;background:var(--cat-primary);
+    color:#fff;font-size:10px;font-weight:700;
+    display:grid;place-items:center;border:2px solid #fff;
+    transition:background .25s ease;
+  }
+  .login-btn{
+    height:44px;padding:0 20px;border-radius:12px;
+    background:var(--cat-primary);color:#fff;
+    font-weight:600;font-size:14px;
+    display:flex;align-items:center;gap:8px;
+    transition:background .25s ease;
+  }
+  .login-btn:hover{background:var(--cat-primary-hover)}
+
+  /* ===================== TABS ===================== */
+  .tabs-row{
+    background:#fff;border-bottom:1px solid var(--line);
+  }
+  .tabs-inner{
+    max-width:1440px;margin:0 auto;padding:0 32px;
+    display:flex;align-items:center;gap:8px;
+    height:60px;
+  }
+  .tab{
+    position:relative;height:60px;padding:0 6px;margin-right:32px;
+    display:flex;align-items:center;gap:10px;
+    font-size:15px;font-weight:500;color:var(--ink-3);
+    cursor:pointer;background:none;border:none;
+  }
+  .tab:hover{color:var(--ink-2)}
+  .tab.active{color:var(--cat-primary);font-weight:600}
+  .tab.active::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;
+    height:3px;background:var(--cat-primary);
+    border-radius:3px 3px 0 0;
+    transition:background .25s ease;
+  }
+  .tab-emoji{font-size:18px;filter:saturate(1.05)}
+  .tab-count{
+    font-size:11px;font-weight:600;color:var(--ink-3);
+    background:#F2F3F1;border-radius:8px;padding:2px 7px;
+    margin-left:2px;
+  }
+  .tab.active .tab-count{
+    color:var(--cat-primary);background:var(--cat-bg);
+  }
+
+  /* ===================== BANNER ===================== */
+  .container{max-width:1440px;margin:0 auto;padding:24px 32px}
+  .banner{
+    background:var(--cat-bg);
+    border-radius:20px;padding:40px 48px;
+    display:grid;grid-template-columns:1fr auto;align-items:center;
+    overflow:hidden;position:relative;
+    transition:background .25s ease;
+  }
+  .banner-l{max-width:560px;z-index:2}
+  .banner-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 12px;border-radius:999px;
+    background:#fff;color:var(--cat-primary);
+    font-size:12px;font-weight:600;letter-spacing:.02em;
+    margin-bottom:16px;
+    transition:color .25s ease;
+  }
+  .banner-tag .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--cat-primary);
+    transition:background .25s ease;
+  }
+  .banner h1{
+    font-size:42px;line-height:1.08;letter-spacing:-0.025em;
+    font-weight:700;margin:0 0 14px;color:var(--ink);
+    text-wrap:balance;
+  }
+  .banner h1 em{font-style:normal;color:var(--cat-primary);transition:color .25s ease}
+  .banner p{
+    font-size:15px;line-height:1.5;color:var(--ink-2);
+    margin:0 0 24px;max-width:440px;
+  }
+  .banner-cta{
+    display:inline-flex;align-items:center;gap:10px;
+    height:48px;padding:0 22px;border-radius:12px;
+    background:var(--cat-primary);color:#fff;
+    font-weight:600;font-size:15px;
+    transition:background .25s ease;
+  }
+  .banner-cta:hover{background:var(--cat-primary-hover)}
+  .banner-r{
+    position:relative;width:340px;height:200px;
+    display:grid;place-items:center;
+  }
+  .banner-emoji{
+    font-size:140px;line-height:1;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.08));
+    user-select:none;
+  }
+  .banner-emoji.s1{position:absolute;top:10px;right:0;font-size:80px;transform:rotate(-12deg);opacity:.92}
+  .banner-emoji.s2{position:absolute;bottom:0;left:0;font-size:64px;transform:rotate(8deg);opacity:.85}
+  .banner-circle{
+    position:absolute;border-radius:50%;
+    background:rgba(255,255,255,.5);
+  }
+  .banner-circle.c1{width:180px;height:180px;top:-30px;right:-30px}
+  .banner-circle.c2{width:120px;height:120px;bottom:-40px;left:-20px;background:rgba(255,255,255,.35)}
+
+  /* ===================== MAIN GRID ===================== */
+  .main{
+    display:grid;grid-template-columns:260px 1fr;gap:28px;
+    padding-top:8px;
+  }
+
+  /* ===================== SIDEBAR ===================== */
+  .side{
+    position:sticky;top:148px;align-self:start;
+  }
+  .side-card{
+    background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:20px;margin-bottom:16px;
+  }
+  .side-h{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;font-weight:600;color:var(--ink-3);
+    text-transform:uppercase;letter-spacing:.06em;
+    margin-bottom:14px;
+  }
+  .side-h .clear{
+    font-size:12px;color:var(--cat-primary);font-weight:600;
+    text-transform:none;letter-spacing:0;cursor:pointer;
+    transition:color .25s ease;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    height:32px;padding:0 12px;border-radius:8px;
+    border:1px solid var(--line);background:#fff;
+    font-size:13px;color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:6px;
+    cursor:pointer;
+  }
+  .chip:hover{border-color:#cfd3d0}
+  .chip.on{
+    background:var(--cat-bg);
+    border-color:var(--cat-primary);
+    color:var(--cat-primary);font-weight:600;
+    transition:background .25s ease,border-color .25s ease,color .25s ease;
+  }
+
+  .filt-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 0;font-size:14px;color:var(--ink-2);cursor:pointer;
+  }
+  .filt-row:not(:last-child){border-bottom:1px solid var(--line-2)}
+  .filt-check{
+    display:flex;align-items:center;gap:10px;
+  }
+  .check{
+    width:18px;height:18px;border-radius:5px;
+    border:1.5px solid #cfd3d0;background:#fff;
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .check.on{
+    background:var(--cat-primary);border-color:var(--cat-primary);
+    transition:background .25s ease,border-color .25s ease;
+  }
+  .check.on::after{
+    content:"";width:5px;height:9px;border:2px solid #fff;
+    border-top:0;border-left:0;transform:rotate(45deg) translate(-1px,-1px);
+  }
+  .filt-row .ct{font-size:12px;color:var(--ink-3)}
+
+  .price-track{
+    height:4px;background:#EFEFED;border-radius:2px;
+    position:relative;margin:14px 0 12px;
+  }
+  .price-fill{
+    position:absolute;left:15%;right:35%;top:0;bottom:0;
+    background:var(--cat-primary);border-radius:2px;
+    transition:background .25s ease;
+  }
+  .price-knob{
+    position:absolute;top:50%;width:14px;height:14px;
+    border-radius:50%;background:#fff;
+    border:2px solid var(--cat-primary);
+    transform:translate(-50%,-50%);
+    transition:border-color .25s ease;
+  }
+  .price-knob.k1{left:15%}.price-knob.k2{left:65%}
+  .price-vals{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:var(--ink-3);
+  }
+  .price-vals b{color:var(--ink);font-weight:600}
+
+  /* ===================== PRODUCT AREA ===================== */
+  .toolbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .tb-l{display:flex;align-items:baseline;gap:12px}
+  .tb-l h2{
+    font-size:24px;font-weight:700;letter-spacing:-0.02em;margin:0;
+  }
+  .tb-l span{color:var(--ink-3);font-size:14px}
+  .tb-r{display:flex;align-items:center;gap:10px}
+  .sort{
+    display:flex;align-items:center;gap:8px;
+    height:38px;padding:0 14px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;font-size:13px;
+    color:var(--ink-2);cursor:pointer;
+  }
+  .seg{
+    display:flex;border:1px solid var(--line);border-radius:10px;
+    overflow:hidden;background:#fff;
+  }
+  .seg button{
+    width:38px;height:38px;display:grid;place-items:center;
+    color:var(--ink-3);border:none;background:#fff;
+  }
+  .seg button.on{background:var(--cat-bg);color:var(--cat-primary);transition:background .25s ease,color .25s ease}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  }
+  .card{
+    background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:14px;
+    display:flex;flex-direction:column;
+    transition:border-color .15s ease,transform .15s ease;
+    position:relative;
+  }
+  .card:hover{border-color:#d8dcd9;transform:translateY(-2px)}
+  .card-img{
+    background:var(--cat-bg);
+    border-radius:12px;aspect-ratio:1;
+    display:grid;place-items:center;
+    margin-bottom:14px;position:relative;overflow:hidden;
+    transition:background .25s ease;
+  }
+  .card-img-emoji{font-size:84px;line-height:1;user-select:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.06))}
+  .heart{
+    position:absolute;top:10px;right:10px;
+    width:32px;height:32px;border-radius:50%;
+    background:#fff;display:grid;place-items:center;
+    color:#9aa3a0;cursor:pointer;
+    transition:color .15s ease,transform .15s ease;
+  }
+  .heart:hover{transform:scale(1.08)}
+  .heart.on{color:#E53935}
+  .heart.on svg{fill:currentColor}
+  .badge{
+    position:absolute;top:10px;left:10px;
+    background:#fff;color:var(--cat-primary);
+    font-size:11px;font-weight:600;
+    padding:4px 8px;border-radius:6px;
+    transition:color .25s ease;
+  }
+  .badge.time{
+    background:var(--cat-primary);color:#fff;
+    transition:background .25s ease;
+  }
+  .card-name{
+    font-size:15px;font-weight:600;color:var(--ink);
+    line-height:1.3;margin:0 0 4px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-unit{font-size:13px;color:var(--ink-3);margin-bottom:10px}
+  .card-bot{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    margin-top:auto;
+  }
+  .price{display:flex;flex-direction:column;line-height:1.1}
+  .price-now{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+  .price-mrp{font-size:12px;color:var(--strike);text-decoration:line-through;margin-top:2px}
+  .price-mrp b{font-weight:500}
+  .add{
+    width:38px;height:38px;border-radius:10px;
+    background:var(--cat-primary);color:#fff;
+    display:grid;place-items:center;
+    transition:background .25s ease,transform .15s ease;
+  }
+  .add:hover{background:var(--cat-primary-hover);transform:translateY(-1px)}
+  .add svg{display:block}
+
+  .qty{
+    display:flex;align-items:center;
+    height:38px;border-radius:10px;background:var(--cat-primary);color:#fff;
+    transition:background .25s ease;
+  }
+  .qty button{
+    width:32px;height:38px;color:#fff;font-size:18px;font-weight:600;
+    display:grid;place-items:center;
+  }
+  .qty span{
+    min-width:24px;text-align:center;font-size:14px;font-weight:600;
+  }
+
+  /* ===================== FOOTER ===================== */
+  footer{
+    background:#fff;border-top:1px solid var(--line);
+    margin-top:60px;padding:40px 0 28px;
+  }
+  .foot-inner{
+    max-width:1440px;margin:0 auto;padding:0 32px;
+    display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;
+  }
+  .foot-brand .logo{margin-bottom:14px}
+  .foot-brand p{font-size:13px;color:var(--ink-3);line-height:1.5;max-width:300px;margin:0 0 18px}
+  .foot-social{display:flex;gap:8px}
+  .foot-social a{
+    width:36px;height:36px;border-radius:10px;
+    border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--ink-2);
+  }
+  .foot-social a:hover{border-color:var(--cat-primary);color:var(--cat-primary);transition:border-color .25s ease,color .25s ease}
+  .foot-col h4{
+    font-size:13px;font-weight:600;color:var(--ink);
+    text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px;
+  }
+  .foot-col ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .foot-col a{font-size:13px;color:var(--ink-3)}
+  .foot-col a:hover{color:var(--cat-primary);transition:color .25s ease}
+  .foot-bot{
+    max-width:1440px;margin:32px auto 0;padding:18px 32px 0;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;color:var(--ink-3);
+  }
+
+  /* sub-tab row (subcategory pills below banner) */
+  .subrow{
+    display:flex;gap:10px;overflow-x:auto;
+    margin:20px 0 4px;padding-bottom:4px;
+  }
+  .sub{
+    flex-shrink:0;height:36px;padding:0 14px;border-radius:10px;
+    background:#fff;border:1px solid var(--line);
+    font-size:13px;color:var(--ink-2);font-weight:500;
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  }
+  .sub:hover{border-color:#cfd3d0}
+  .sub.on{
+    background:var(--ink);color:#fff;border-color:var(--ink);
+  }
+  .sub-emoji{font-size:14px}
+
+</style>
+</head>
+<body data-screen-label="01 Home (Vegetables)" style="font-family: sans-serif">
+
+<!-- ============== NAVBAR ============== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">F</span>
+      <span class="logo-text">Fresh<span>Mart</span></span>
+    </a>
+
+    <button class="loc">
+      <span class="loc-pin">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      </span>
+      <span class="loc-text">
+        <span class="l1">Deliver to</span>
+        <span class="l2">Koregaon Park, Pune</span>
+      </span>
+      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input placeholder='Search "tomato", "alphonso mango", "kashmiri chilli"…' />
+      <span class="search-kbd">⌘ K</span>
+    </div>
+
+    <div class="nav-right">
+      <button class="icon-btn" aria-label="Wishlist">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.5 12.5a2 2 0 0 0 2 1.5h8.5a2 2 0 0 0 2-1.5L22 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+        <span class="cart-count">3</span>
+      </button>
+      <button class="login-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        Log in
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== TABS ============== -->
+<div class="tabs-row">
+  <div class="tabs-inner">
+    <button class="tab active" data-cat="veg">
+      <span class="tab-emoji">🥬</span> Vegetables <span class="tab-count">142</span>
+    </button>
+    <button class="tab" data-cat="fruit">
+      <span class="tab-emoji">🍊</span> Fruits <span class="tab-count">98</span>
+    </button>
+    <button class="tab" data-cat="spice">
+      <span class="tab-emoji">🌶️</span> Spices <span class="tab-count">76</span>
+    </button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ============== BANNER ============== -->
+  <section class="banner" id="banner">
+    <div class="banner-l">
+      <span class="banner-tag"><span class="dot"></span><span id="banner-tag">Farm to door · Daily</span></span>
+      <h1>Fresh <em id="banner-cat">vegetables</em><br/>delivered in 10 minutes</h1>
+      <p id="banner-sub">Hand-picked from farms within 50&nbsp;km, washed, weighed and at your door before your kettle boils.</p>
+      <button class="banner-cta">
+        Shop now
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="banner-r">
+      <div class="banner-circle c1"></div>
+      <div class="banner-circle c2"></div>
+      <div class="banner-emoji s1" id="banner-em1">🥕</div>
+      <div class="banner-emoji" id="banner-em-main">🥦</div>
+      <div class="banner-emoji s2" id="banner-em2">🥒</div>
+    </div>
+  </section>
+
+  <!-- ============== SUB-CATEGORY PILLS ============== -->
+  <div class="subrow" id="subrow"></div>
+
+  <!-- ============== MAIN GRID ============== -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <aside class="side">
+      <div class="side-card">
+        <div class="side-h">Filter <span class="clear">Clear all</span></div>
+        <div class="chips">
+          <button class="chip on">Organic</button>
+          <button class="chip">Local</button>
+          <button class="chip">Imported</button>
+          <button class="chip">In stock</button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-h">Price range</div>
+        <div class="price-track">
+          <div class="price-fill"></div>
+          <div class="price-knob k1"></div>
+          <div class="price-knob k2"></div>
+        </div>
+        <div class="price-vals"><span><b>₹20</b></span><span><b>₹240</b></span></div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-h">Brand</div>
+        <div class="filt-row"><span class="filt-check"><span class="check on"></span>FreshMart Farms</span><span class="ct">68</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check on"></span>Natures Basket</span><span class="ct">42</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check"></span>Sahyadri Co-op</span><span class="ct">31</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check"></span>24 Mantra Organic</span><span class="ct">19</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check"></span>Local growers</span><span class="ct">12</span></div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-h">Discount</div>
+        <div class="filt-row"><span class="filt-check"><span class="check"></span>10% or more</span><span class="ct">88</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check on"></span>25% or more</span><span class="ct">36</span></div>
+        <div class="filt-row"><span class="filt-check"><span class="check"></span>40% or more</span><span class="ct">11</span></div>
+      </div>
+    </aside>
+
+    <!-- PRODUCTS -->
+    <section>
+      <div class="toolbar">
+        <div class="tb-l">
+          <h2 id="grid-title">Fresh Vegetables</h2>
+          <span id="grid-count">Showing 12 of 142 items</span>
+        </div>
+        <div class="tb-r">
+          <button class="sort">
+            Sort: Most popular
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="seg">
+            <button class="on" aria-label="Grid view"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+            <button aria-label="List view"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+
+</div>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a href="#" class="logo">
+        <span class="logo-mark">F</span>
+        <span class="logo-text">Fresh<span>Mart</span></span>
+      </a>
+      <p>Fresh produce, sourced daily from farms near you. Delivered in 10 minutes — or your delivery is free.</p>
+      <div class="foot-social">
+        <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Twitter"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 5 12 5 12 5s-7 0-8.9.4A3 3 0 0 0 1 7.5C.6 9.4.6 12 .6 12s0 2.6.4 4.5a3 3 0 0 0 2.1 2.1c1.9.4 8.9.4 8.9.4s7 0 8.9-.4a3 3 0 0 0 2.1-2.1c.4-1.9.4-4.5.4-4.5s0-2.6-.4-4.5zM10 15.5v-7l6 3.5z"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4>Shop</h4>
+      <ul><li><a href="#">Vegetables</a></li><li><a href="#">Fruits</a></li><li><a href="#">Spices</a></li><li><a href="#">Dairy &amp; Eggs</a></li><li><a href="#">Bakery</a></li></ul>
+    </div>
+    <div class="foot-col">
+      <h4>Company</h4>
+      <ul><li><a href="#">About</a></li><li><a href="#">Our farms</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li><li><a href="#">Blog</a></li></ul>
+    </div>
+    <div class="foot-col">
+      <h4>Help</h4>
+      <ul><li><a href="#">Order tracking</a></li><li><a href="#">Returns</a></li><li><a href="#">Contact</a></li><li><a href="#">FAQs</a></li><li><a href="#">Bulk orders</a></li></ul>
+    </div>
+    <div class="foot-col">
+      <h4>Get the app</h4>
+      <ul><li><a href="#">iOS App Store</a></li><li><a href="#">Google Play</a></li><li><a href="#">Partner portal</a></li><li><a href="#">Become a rider</a></li></ul>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 FreshMart Technologies Pvt. Ltd. — All rights reserved.</span>
+    <span>Privacy · Terms · Cookies</span>
+  </div>
+</footer>
+
+<script>
+  // ====== Themes ======
+  const THEMES = {
+    veg:   {primary:'#1B5E20', hover:'#154A19', bg:'#E8F5E9', strong:'#D7ECD9'},
+    fruit: {primary:'#E65100', hover:'#BF4400', bg:'#FBE9E7', strong:'#F8D9D2'},
+    spice: {primary:'#B71C1C', hover:'#931515', bg:'#FFEBEE', strong:'#F8D5D8'},
+  };
+
+  // ====== Catalog ======
+  const CATALOG = {
+    veg: {
+      title:'Fresh Vegetables', total:142,
+      bannerWord:'vegetables',
+      bannerSub:'Hand-picked from farms within 50\u00a0km, washed, weighed and at your door before your kettle boils.',
+      bannerEm:['🥦','🥕','🥒'],
+      subs:[
+        {e:'⭐',n:'All'},{e:'🥬',n:'Leafy greens'},{e:'🥕',n:'Roots'},
+        {e:'🍅',n:'Tomatoes & gourds'},{e:'🌽',n:'Corn & peas'},
+        {e:'🧄',n:'Garlic & onion'},{e:'🥔',n:'Potatoes'},
+        {e:'🍆',n:'Brinjal & okra'}
+      ],
+      products:[
+        {n:'Roma Tomatoes', u:'500 g', p:38, m:60, e:'🍅', tag:'Local', time:'10 min', wish:true},
+        {n:'Baby Spinach (Palak)', u:'250 g bunch', p:24, m:35, e:'🥬', tag:'Organic', time:'10 min'},
+        {n:'Carrot — Ooty', u:'500 g', p:42, m:55, e:'🥕', tag:'Hill grown', time:'10 min', wish:true},
+        {n:'Broccoli', u:'400 g head', p:89, m:120, e:'🥦', tag:'Imported', time:'12 min'},
+        {n:'Sweet Corn (peeled)', u:'2 pcs', p:55, m:70, e:'🌽', tag:'Sweet', time:'10 min'},
+        {n:'Green Cucumber', u:'500 g', p:28, m:40, e:'🥒', tag:'Crunchy', time:'10 min'},
+        {n:'Red Bell Pepper', u:'250 g', p:64, m:85, e:'🫑', tag:'Hydroponic', time:'10 min', wish:true},
+        {n:'Lady Finger (Bhindi)', u:'500 g', p:36, m:50, e:'🥬', tag:'Tender', time:'10 min'},
+        {n:'Garlic — fresh', u:'200 g', p:48, m:65, e:'🧄', tag:'Single clove', time:'10 min'},
+        {n:'Brinjal — purple', u:'500 g', p:32, m:45, e:'🍆', tag:'Glossy', time:'10 min'},
+        {n:'Iceberg Lettuce', u:'300 g head', p:78, m:95, e:'🥬', tag:'Crisp', time:'12 min'},
+        {n:'Potato — Agra', u:'1 kg', p:35, m:50, e:'🥔', tag:'Pantry', time:'10 min'}
+      ]
+    },
+    fruit: {
+      title:'Fresh Fruits', total:98,
+      bannerWord:'fruits',
+      bannerSub:'Tree-ripened mangoes, juicy berries and citrus picked at peak season — never warehouse-aged.',
+      bannerEm:['🍊','🍓','🥭'],
+      subs:[
+        {e:'⭐',n:'All'},{e:'🥭',n:'Mangoes'},{e:'🍌',n:'Bananas'},
+        {e:'🍓',n:'Berries'},{e:'🍊',n:'Citrus'},{e:'🍎',n:'Apples & pears'},
+        {e:'🍉',n:'Melons'},{e:'🍇',n:'Grapes'},{e:'🍑',n:'Stone fruit'}
+      ],
+      products:[
+        {n:'Alphonso Mango', u:'1 kg (4-5 pcs)', p:480, m:650, e:'🥭', tag:'Ratnagiri', time:'10 min', wish:true},
+        {n:'Nagpur Oranges', u:'1 kg', p:120, m:160, e:'🍊', tag:'Sweet', time:'10 min'},
+        {n:'Strawberries', u:'250 g punnet', p:140, m:180, e:'🍓', tag:'Mahabaleshwar', time:'10 min', wish:true},
+        {n:'Robusta Banana', u:'1 dozen', p:65, m:80, e:'🍌', tag:'Ripe', time:'10 min'},
+        {n:'Royal Gala Apple', u:'1 kg (5-6 pcs)', p:180, m:240, e:'🍎', tag:'Imported', time:'12 min'},
+        {n:'Black Grapes', u:'500 g', p:95, m:130, e:'🍇', tag:'Seedless', time:'10 min'},
+        {n:'Watermelon — mini', u:'1 pc (~2 kg)', p:88, m:120, e:'🍉', tag:'Sweet', time:'12 min'},
+        {n:'Pomegranate', u:'500 g (2 pcs)', p:110, m:150, e:'🍎', tag:'Bhagwa', time:'10 min'},
+        {n:'Kiwi — green', u:'4 pcs', p:165, m:220, e:'🥝', tag:'NZ origin', time:'12 min', wish:true},
+        {n:'Pineapple — Kerala', u:'1 pc', p:95, m:130, e:'🍍', tag:'Honey ripe', time:'12 min'},
+        {n:'Blueberries', u:'125 g', p:285, m:360, e:'🫐', tag:'Imported', time:'15 min'},
+        {n:'Papaya — red', u:'1 pc (~1 kg)', p:55, m:80, e:'🥭', tag:'Soft', time:'10 min'}
+      ]
+    },
+    spice: {
+      title:'Whole & Ground Spices', total:76,
+      bannerWord:'spices',
+      bannerSub:'Sun-dried, stone-ground in small batches and packed the same day — your tadka, but louder.',
+      bannerEm:['🌶️','🫚','🧂'],
+      subs:[
+        {e:'⭐',n:'All'},{e:'🌶️',n:'Chillies'},{e:'🫚',n:'Whole spices'},
+        {e:'🧂',n:'Ground masala'},{e:'🌿',n:'Herbs'},{e:'🥜',n:'Seeds'},
+        {e:'🍯',n:'Pickles & pastes'}
+      ],
+      products:[
+        {n:'Kashmiri Red Chilli — whole', u:'100 g', p:135, m:180, e:'🌶️', tag:'Premium', time:'15 min', wish:true},
+        {n:'Turmeric Powder', u:'200 g', p:78, m:110, e:'🟡', tag:'Salem', time:'15 min'},
+        {n:'Black Pepper Whole', u:'100 g', p:165, m:220, e:'⚫', tag:'Tellicherry', time:'15 min', wish:true},
+        {n:'Cumin Seeds (Jeera)', u:'200 g', p:96, m:135, e:'🟤', tag:'Whole', time:'15 min'},
+        {n:'Coriander Powder', u:'200 g', p:62, m:85, e:'🟢', tag:'Stone-ground', time:'15 min'},
+        {n:'Cardamom — green', u:'50 g', p:340, m:450, e:'🟢', tag:'Idukki', time:'15 min'},
+        {n:'Cinnamon Sticks', u:'100 g', p:118, m:160, e:'🟫', tag:'Ceylon', time:'15 min'},
+        {n:'Mustard Seeds — black', u:'200 g', p:48, m:70, e:'⚫', tag:'Punjab', time:'15 min'},
+        {n:'Garam Masala blend', u:'100 g', p:135, m:175, e:'🟤', tag:'House blend', time:'15 min', wish:true},
+        {n:'Saffron Strands', u:'1 g vial', p:295, m:380, e:'🟠', tag:'Kashmir', time:'15 min'},
+        {n:'Cloves (Laung)', u:'50 g', p:88, m:120, e:'🟫', tag:'Aromatic', time:'15 min'},
+        {n:'Fenugreek (Methi)', u:'200 g', p:42, m:60, e:'🟡', tag:'Whole seed', time:'15 min'}
+      ]
+    }
+  };
+
+  // ====== Render ======
+  const root = document.documentElement;
+  function applyTheme(cat){
+    const t = THEMES[cat];
+    root.style.setProperty('--cat-primary',t.primary);
+    root.style.setProperty('--cat-primary-hover',t.hover);
+    root.style.setProperty('--cat-bg',t.bg);
+    root.style.setProperty('--cat-bg-strong',t.strong);
+  }
+
+  function renderSubs(cat){
+    const wrap = document.getElementById('subrow');
+    wrap.innerHTML = CATALOG[cat].subs.map((s,i)=>`
+      <button class="sub ${i===0?'on':''}" data-sub="${i}">
+        <span class="sub-emoji">${s.e}</span>${s.n}
+      </button>
+    `).join('');
+    wrap.querySelectorAll('.sub').forEach(b=>{
+      b.addEventListener('click',()=>{
+        wrap.querySelectorAll('.sub').forEach(x=>x.classList.remove('on'));
+        b.classList.add('on');
+      });
+    });
+  }
+
+  function renderGrid(cat){
+    const data = CATALOG[cat];
+    document.getElementById('grid-title').textContent = data.title;
+    document.getElementById('grid-count').textContent = `Showing ${data.products.length} of ${data.total} items`;
+    const grid = document.getElementById('grid');
+    grid.innerHTML = data.products.map((p,i)=>`
+      <article class="card" data-i="${i}">
+        <div class="card-img">
+          <span class="badge time">⚡ ${p.time}</span>
+          <button class="heart ${p.wish?'on':''}" aria-label="Wishlist">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span class="card-img-emoji">${p.e}</span>
+        </div>
+        <h3 class="card-name">${p.n}</h3>
+        <div class="card-unit">${p.u} · ${p.tag}</div>
+        <div class="card-bot">
+          <div class="price">
+            <span class="price-now">₹${p.p}</span>
+            <span class="price-mrp">MRP <b>₹${p.m}</b></span>
+          </div>
+          <button class="add" aria-label="Add to cart">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </article>
+    `).join('');
+
+    // wire heart toggle
+    grid.querySelectorAll('.heart').forEach(h=>{
+      h.addEventListener('click',e=>{e.stopPropagation();h.classList.toggle('on');});
+    });
+    // wire add->qty
+    grid.querySelectorAll('.add').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const wrap = btn.parentElement;
+        const q = document.createElement('div');
+        q.className = 'qty';
+        q.innerHTML = '<button class="m">−</button><span>1</span><button class="p">+</button>';
+        btn.replaceWith(q);
+        let n = 1;
+        q.querySelector('.p').onclick = ()=>{n++;q.querySelector('span').textContent=n;};
+        q.querySelector('.m').onclick = ()=>{
+          n--;
+          if(n<=0){
+            const add = document.createElement('button');
+            add.className='add';add.setAttribute('aria-label','Add to cart');
+            add.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>';
+            q.replaceWith(add);
+            add.addEventListener('click',()=>btn.click());
+          } else q.querySelector('span').textContent=n;
+        };
+      });
+    });
+  }
+
+  function renderBanner(cat){
+    const d = CATALOG[cat];
+    document.getElementById('banner-cat').textContent = d.bannerWord;
+    document.getElementById('banner-sub').textContent = d.bannerSub;
+    document.getElementById('banner-em-main').textContent = d.bannerEm[0];
+    document.getElementById('banner-em1').textContent = d.bannerEm[1];
+    document.getElementById('banner-em2').textContent = d.bannerEm[2];
+    const tags = {veg:'Farm to door · Daily',fruit:'In season · Picked today',spice:'Small batch · Stone ground'};
+    document.getElementById('banner-tag').textContent = tags[cat];
+  }
+
+  function setCategory(cat){
+    document.querySelectorAll('.tab').forEach(t=>{
+      t.classList.toggle('active', t.dataset.cat===cat);
+    });
+    applyTheme(cat);
+    renderBanner(cat);
+    renderSubs(cat);
+    renderGrid(cat);
+  }
+
+  // init
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>setCategory(t.dataset.cat));
+  });
+  setCategory('veg');
+</script>
+
+</body>
+</html>

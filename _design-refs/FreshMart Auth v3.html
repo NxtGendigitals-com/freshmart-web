@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>FreshMart — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1B5E20; --primary-d:#0F3D13; --primary-l:#2E7D32;
+    --tint:#E8F5E9; --tint-2:#D7ECD9;
+    --cream:#FBF7EE;
+    --ink:#0E1411; --ink-2:#3a4541; --ink-3:#6b7771; --ink-4:#A4ACA8;
+    --line:#ECEDEA; --line-2:#F4F4F1;
+    --bg:#FAF9F4;
+    --accent:#D7372B; --accent-warm:#F2A93B;
+
+    --radius-lg: 28px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"cv11";
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select{font-family:inherit}
+  .serif{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-0.02em}
+
+  /* ====== TOP STRIP ====== */
+  .topbar{
+    background:var(--primary-d); color:#fff;
+    font-size:12px; padding:9px 32px;
+    display:flex; justify-content:space-between; align-items:center;
+    letter-spacing:.01em;
+  }
+  .topbar .pulse{
+    display:inline-block; width:7px; height:7px; border-radius:50%;
+    background:#7CDB8A; margin-right:8px;
+    box-shadow:0 0 0 0 rgba(124,219,138,.7);
+    animation:pulse 2s infinite;
+    vertical-align:middle;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(124,219,138,.7)}
+    70%{box-shadow:0 0 0 8px rgba(124,219,138,0)}
+    100%{box-shadow:0 0 0 0 rgba(124,219,138,0)}
+  }
+  .topbar-r{display:flex;gap:22px;opacity:.85}
+  .topbar-r a:hover{opacity:1}
+
+  /* ====== HEAD ====== */
+  .head{
+    max-width:1320px;margin:0 auto;
+    padding:20px 32px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo-mark{
+    width:38px;height:38px;border-radius:11px;
+    background:var(--primary); color:#fff;
+    display:grid;place-items:center;
+    font-family:'Fraunces',serif;font-weight:700;font-size:21px;
+    position:relative; overflow:hidden;
+    box-shadow:inset 0 -3px 0 var(--primary-d);
+  }
+  .logo-mark::before{
+    content:""; position:absolute; top:6px; right:6px;
+    width:7px;height:7px;border-radius:50%; background:var(--accent-warm);
+  }
+  .logo-text{font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-0.02em}
+  .logo-text span{color:var(--primary)}
+  .head-right{display:flex;align-items:center;gap:16px;font-size:13.5px;color:var(--ink-2)}
+  .head-right .helper{color:var(--ink-3)}
+  .head-right a.toggle{
+    font-weight:700;color:var(--primary);
+    border:1.5px solid var(--tint-2);background:var(--tint);
+    padding:9px 14px;border-radius:10px;
+    transition:background .15s ease;
+  }
+  .head-right a.toggle:hover{background:var(--tint-2)}
+
+  /* ====== STAGE ====== */
+  .stage{
+    max-width:1320px; margin:0 auto;
+    padding:0 32px 48px;
+  }
+  .auth{
+    display:grid; grid-template-columns:1fr 1fr; gap:20px;
+    min-height:680px;
+  }
+
+  /* ====== LEFT BRAND PANEL ====== */
+  .brand{
+    background:var(--primary-d);
+    background-image:
+      radial-gradient(120% 80% at 100% 0%, var(--primary-l) 0%, transparent 60%),
+      radial-gradient(70% 60% at 0% 100%, rgba(242,169,59,.12) 0%, transparent 60%),
+      linear-gradient(135deg, var(--primary) 0%, var(--primary-d) 100%);
+    color:#fff; border-radius:var(--radius-lg); padding:44px 44px 36px;
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column; gap:32px;
+  }
+  .brand-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 12px;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    align-self:flex-start;
+  }
+  .brand-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-warm)}
+  .brand h1{
+    font-family:'Fraunces',serif;font-weight:500;
+    font-size:54px;line-height:1.02;letter-spacing:-0.025em;
+    margin:18px 0 16px;
+    max-width:480px;
+    text-wrap:balance;
+  }
+  .brand h1 em{font-style:italic;color:var(--accent-warm);font-weight:500}
+  .brand-sub{
+    font-size:15.5px;line-height:1.55;opacity:.82;max-width:440px;margin:0;
+  }
+
+  /* benefit card – cleaner, no busy dashed line */
+  .benefit{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:16px; padding:22px 24px;
+  }
+  .benefit-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .benefit-head .k{
+    font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-warm);
+  }
+  .benefit-head .v{
+    font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.6;letter-spacing:.02em;
+  }
+  .benefit-rows{display:flex;flex-direction:column;gap:11px}
+  .benefit-row{
+    display:flex;align-items:flex-start;gap:12px;
+    font-size:13.5px;line-height:1.5;
+  }
+  .benefit-row .ic{
+    flex-shrink:0;width:22px;height:22px;border-radius:7px;
+    background:rgba(255,255,255,.08);
+    display:grid;place-items:center;
+    color:var(--accent-warm);margin-top:1px;
+  }
+
+  /* Simpler 2-stat strip instead of busy 3-col */
+  .promise{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0;
+    padding-top:6px;
+  }
+  .promise-item .v{
+    font-family:'Fraunces',serif;font-weight:600;font-size:32px;letter-spacing:-0.02em;line-height:1;
+  }
+  .promise-item .v span{color:var(--accent-warm)}
+  .promise-item .l{font-size:11px;opacity:.65;margin-top:6px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+  .promise-divide{
+    width:1px;height:32px;background:rgba(255,255,255,.16);margin:0 24px;
+  }
+
+  /* ====== RIGHT FORM PANEL ====== */
+  .panel{
+    background:#fff;border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:44px 48px 36px;
+    display:flex;flex-direction:column;
+    position:relative;
+  }
+
+  .tabs{
+    display:flex;background:#F5F6F2;border-radius:12px;padding:4px;
+    margin:0 0 26px; gap:4px;
+  }
+  .tab{
+    flex:1;height:40px;border-radius:9px;
+    font-weight:700;font-size:13.5px;color:var(--ink-3);
+    display:grid;place-items:center;
+    transition:all .15s ease;
+  }
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px var(--line)}
+
+  .panel h2{
+    font-family:'Fraunces',serif;font-weight:500;
+    font-size:36px;line-height:1.08;letter-spacing:-0.02em;
+    margin:0 0 8px;
+    text-wrap:balance;
+  }
+  .panel h2 em{font-style:italic;color:var(--primary)}
+  .panel .sub{
+    font-size:14.5px;color:var(--ink-3);line-height:1.5;
+    max-width:420px;margin:0 0 24px;
+  }
+
+  /* OAuth row */
+  .oauth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .oauth button{
+    height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-weight:700;font-size:14px;color:var(--ink-2);
+    transition:border-color .15s, background .15s;
+  }
+  .oauth button:hover{border-color:#cdd2cf;background:#fafaf7}
+  .oauth .gicon{width:18px;height:18px;border-radius:50%;
+    background:conic-gradient(from 0deg,#EA4335,#FBBC05 25%,#34A853 50%,#4285F4 75%,#EA4335);
+    box-shadow:inset 0 0 0 4px #fff;}
+  .oauth .aicon{width:18px;height:18px;display:grid;place-items:center;color:#000;font-size:18px;line-height:1}
+
+  .or{
+    display:flex;align-items:center;gap:12px;
+    margin:6px 0 18px;
+    color:var(--ink-4); font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* form */
+  .row{display:grid;gap:14px}
+  .row.two{grid-template-columns:1fr 1fr}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{
+    font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-2);
+  }
+  .field label .opt{color:var(--ink-4);font-weight:600;text-transform:none;letter-spacing:0;margin-left:6px}
+  .input{
+    display:flex;align-items:center;gap:10px;
+    height:52px;border:1.5px solid var(--line);background:#fff;
+    border-radius:12px;padding:0 14px;
+    transition:all .15s ease;
+  }
+  .input:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px var(--tint)}
+  .input svg{color:var(--ink-3);flex-shrink:0}
+  .input input{
+    border:none;outline:none;background:transparent;flex:1;
+    font-size:15px;color:var(--ink);height:100%;min-width:0;
+  }
+  .input input::placeholder{color:var(--ink-4)}
+  .input .prefix{
+    font-size:14.5px;font-weight:700;color:var(--ink-2);
+    padding-right:10px;border-right:1px solid var(--line);
+    display:flex;align-items:center;gap:6px;height:24px;flex-shrink:0;
+  }
+  .input .suffix{
+    font-size:11.5px;font-weight:800;color:var(--primary);
+    padding:5px 9px;border-radius:6px;background:var(--tint);letter-spacing:.04em;
+    flex-shrink:0;
+  }
+  .input .suffix.warm{background:#FFF1E5;color:#B8530E}
+  .input .toggle-eye{color:var(--ink-3);padding:4px;display:grid;place-items:center}
+
+  .help{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;margin:-2px 0 22px; gap:12px; flex-wrap:wrap;
+  }
+  .check{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);cursor:pointer;user-select:none}
+  .check input{appearance:none;width:18px;height:18px;border:1.5px solid #cdd2cf;border-radius:5px;display:grid;place-items:center;background:#fff;flex-shrink:0}
+  .check input:checked{background:var(--primary);border-color:var(--primary)}
+  .check input:checked::after{content:"✓";color:#fff;font-size:11px;font-weight:800}
+  .help a{color:var(--primary);font-weight:700}
+
+  .btn-primary{
+    height:54px;width:100%;border-radius:13px;
+    background:var(--primary);color:#fff;
+    font-weight:800;font-size:15px;letter-spacing:.01em;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:inset 0 -3px 0 var(--primary-d), 0 6px 16px rgba(27,94,32,.16);
+    transition:filter .15s;
+  }
+  .btn-primary:hover{filter:brightness(1.04)}
+  .btn-primary:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--primary-d), 0 3px 8px rgba(27,94,32,.16)}
+
+  .footnote{
+    margin-top:18px;font-size:13px;color:var(--ink-3);text-align:center;line-height:1.55;
+  }
+  .footnote a{color:var(--primary);font-weight:700}
+
+  .legal{
+    margin-top:auto;padding-top:24px;
+    font-size:11.5px;color:var(--ink-4);line-height:1.55;
+  }
+  .legal a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;color:var(--ink-3)}
+
+  /* compact trust row — single line of pills, much lighter than v2 */
+  .trust{
+    max-width:1320px;margin:0 auto;padding:0 32px 40px;
+    display:flex;flex-wrap:wrap;gap:10px;
+    justify-content:center;
+  }
+  .trust-pill{
+    display:inline-flex;align-items:center;gap:9px;
+    background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:9px 16px 9px 12px;
+    font-size:12.5px;font-weight:600;color:var(--ink-2);
+  }
+  .trust-pill .ic{
+    width:22px;height:22px;border-radius:50%;
+    background:var(--tint);color:var(--primary);
+    display:grid;place-items:center;flex-shrink:0;
+  }
+
+  /* form switching */
+  .form-signup{display:none}
+  body[data-mode="signup"] .form-login{display:none}
+  body[data-mode="signup"] .form-signup{display:block}
+  body[data-mode="signup"] .head-right .switch-signin{display:inline-flex}
+  body[data-mode="signup"] .head-right .switch-signup{display:none}
+  body[data-mode="login"] .head-right .switch-signin{display:none}
+  body[data-mode="login"] .head-right .switch-signup{display:inline-flex}
+  .head-right .switch-signin{display:none}
+
+  /* ====== TABLET (≤ 1024) ====== */
+  @media (max-width: 1024px){
+    .topbar{padding:9px 24px;font-size:11.5px}
+    .topbar-r{gap:18px}
+    .head{padding:18px 24px}
+    .stage{padding:0 24px 36px}
+    .auth{gap:18px; min-height:0}
+    .brand{padding:36px}
+    .brand h1{font-size:42px}
+    .panel{padding:36px}
+    .panel h2{font-size:30px}
+    .trust{padding:0 24px 32px}
+  }
+
+  /* ====== STACK (≤ 880) — brand collapses to compact card on top ====== */
+  @media (max-width: 880px){
+    .auth{grid-template-columns:1fr; min-height:0}
+    .brand{
+      padding:28px 28px 24px;
+      gap:20px;
+    }
+    .brand h1{font-size:38px;max-width:none;margin:14px 0 10px}
+    .brand-sub{max-width:none;font-size:14.5px}
+    .benefit{display:none}
+    .promise{display:none}
+  }
+
+  /* ====== MOBILE (≤ 640) ====== */
+  @media (max-width: 640px){
+    .topbar{padding:8px 16px;font-size:11px}
+    .topbar-r{gap:14px}
+    .topbar-r a:nth-child(3){display:none}
+    .head{padding:14px 16px}
+    .head-right .helper{display:none}
+    .stage{padding:0 14px 24px}
+    .auth{gap:14px}
+
+    .brand{
+      padding:24px 22px 22px;
+      border-radius:22px;
+    }
+    .brand-tag{font-size:10.5px;padding:5px 11px}
+    .brand h1{font-size:30px;line-height:1.05;margin:12px 0 8px}
+    .brand-sub{font-size:13.5px;line-height:1.5}
+
+    .panel{
+      padding:26px 22px 24px;
+      border-radius:22px;
+    }
+    .panel h2{font-size:26px}
+    .panel .sub{font-size:13.5px;margin-bottom:20px}
+    .tabs{margin-bottom:20px}
+    .tab{height:38px;font-size:13px}
+
+    .oauth{grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+    .oauth button{height:46px;font-size:13.5px}
+
+    .row.two{grid-template-columns:1fr 1fr;gap:10px}
+    .input{height:50px}
+    .input input{font-size:14.5px}
+    .field{margin-bottom:12px}
+
+    .help{font-size:12.5px}
+    .btn-primary{height:52px;font-size:14.5px}
+
+    .trust{padding:0 14px 24px;gap:8px}
+    .trust-pill{padding:7px 13px 7px 9px;font-size:11.5px}
+    .trust-pill .ic{width:20px;height:20px}
+  }
+
+  /* tiny phones */
+  @media (max-width: 380px){
+    .panel{padding:22px 18px 22px}
+    .brand{padding:22px 18px 20px}
+    .brand h1{font-size:26px}
+    .panel h2{font-size:23px}
+    .oauth button .lbl-long{display:none}
+  }
+</style>
+</head>
+<body data-mode="login">
+
+  <!-- TOP STRIP -->
+  <div class="topbar">
+    <div><span class="pulse"></span>Riders online · delivering to Indiranagar in <b>9 min</b></div>
+    <div class="topbar-r">
+      <a href="#">Help</a>
+      <a href="#">Become a vendor</a>
+      <a href="#">Ride with us</a>
+    </div>
+  </div>
+
+  <!-- HEAD -->
+  <div class="head">
+    <a class="logo" href="FreshMart Home v2.html">
+      <div class="logo-mark">F</div>
+      <div class="logo-text">Fresh<span>Mart</span></div>
+    </a>
+    <div class="head-right">
+      <span class="helper">New here?</span>
+      <a href="#" class="toggle switch-signup" onclick="setMode('signup');return false;">Create account →</a>
+      <a href="#" class="toggle switch-signin" onclick="setMode('login');return false;">Sign in →</a>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="auth">
+
+      <!-- LEFT: BRAND -->
+      <aside class="brand">
+        <div>
+          <div class="brand-tag"><span class="dot"></span>Welcome back</div>
+          <h1>The good stuff is <em>10 minutes</em> away.</h1>
+          <p class="brand-sub">Sign in for your saved baskets, weekly veg box and Indiranagar address — your fridge is closer than you think.</p>
+        </div>
+
+        <div class="benefit">
+          <div class="benefit-head">
+            <div class="k">FreshMart+ benefits</div>
+            <div class="v">₹0/mo · 30-day trial</div>
+          </div>
+          <div class="benefit-rows">
+            <div class="benefit-row">
+              <div class="ic">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <div>Free 10-min delivery on every order above ₹199 — no surge pricing.</div>
+            </div>
+            <div class="benefit-row">
+              <div class="ic">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <div>First pick on day-fresh produce before it hits the public catalogue.</div>
+            </div>
+            <div class="benefit-row">
+              <div class="ic">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <div>₹150 sign-up credit added to your first basket.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="promise">
+          <div class="promise-item">
+            <div class="v"><span>10</span> min</div>
+            <div class="l">Avg delivery</div>
+          </div>
+          <div class="promise-divide"></div>
+          <div class="promise-item">
+            <div class="v">4.9<span>★</span></div>
+            <div class="l">42k reviews</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: FORM -->
+      <section class="panel">
+
+        <!-- TABS -->
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="t-login" onclick="setMode('login')">Sign in</button>
+          <button class="tab" id="t-signup" onclick="setMode('signup')">Create account</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="form-login">
+          <h2>Welcome back, <em>fresh-keeper</em>.</h2>
+          <p class="sub">Sign in to reorder your Sunday veg box or pick up where you left off.</p>
+
+          <div class="oauth">
+            <button><span class="gicon"></span><span>Continue with <span class="lbl-long">Google</span></span></button>
+            <button><span class="aicon"></span><span>Continue with <span class="lbl-long">Apple</span></span></button>
+          </div>
+
+          <div class="or">or use phone / email</div>
+
+          <div class="field">
+            <label>Phone or email</label>
+            <div class="input">
+              <span class="prefix">🇮🇳 +91</span>
+              <input type="text" placeholder="98xxxxxxxx or you@email.com" value="98201 47832" />
+              <span class="suffix">SEND OTP</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" placeholder="Enter password" value="••••••••••" />
+              <button class="toggle-eye" aria-label="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="help">
+            <label class="check"><input type="checkbox" checked /> Keep me signed in</label>
+            <a href="#">Forgot password?</a>
+          </div>
+
+          <button class="btn-primary">
+            Sign in to FreshMart
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="footnote">
+            Don't have an account yet? <a href="#" onclick="setMode('signup');return false;">Create one — it takes 30 seconds.</a>
+          </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div class="form-signup">
+          <h2>Start with <em>₹150</em> in your basket.</h2>
+          <p class="sub">Under a minute to set up. We'll text a one-time code — no password required.</p>
+
+          <div class="oauth">
+            <button><span class="gicon"></span><span>Sign up with <span class="lbl-long">Google</span></span></button>
+            <button><span class="aicon"></span><span>Sign up with <span class="lbl-long">Apple</span></span></button>
+          </div>
+
+          <div class="or">or with phone</div>
+
+          <div class="row two">
+            <div class="field">
+              <label>First name</label>
+              <div class="input">
+                <input type="text" placeholder="Aanya" value="Aanya" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Last name</label>
+              <div class="input">
+                <input type="text" placeholder="Sharma" value="Sharma" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Mobile number</label>
+            <div class="input">
+              <span class="prefix">🇮🇳 +91</span>
+              <input type="text" placeholder="98xxxxxxxx" />
+              <span class="suffix">SEND OTP</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Delivery PIN code</label>
+            <div class="input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <input type="text" placeholder="560038" value="560038" />
+              <span class="suffix warm">10-MIN ZONE ✓</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Referral code <span class="opt">— optional</span></label>
+            <div class="input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8a2 2 0 0 0-2-2h-4l-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/><path d="M17 17l5 5M22 17l-5 5"/></svg>
+              <input type="text" placeholder="e.g. AANYA150" />
+            </div>
+          </div>
+
+          <div class="help" style="margin-bottom:20px">
+            <label class="check"><input type="checkbox" checked /> Send me harvest alerts &amp; seasonal picks</label>
+          </div>
+
+          <button class="btn-primary">
+            Create account &amp; claim ₹150
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="footnote">
+            Already shopping with us? <a href="#" onclick="setMode('login');return false;">Sign in instead →</a>
+          </div>
+        </div>
+
+        <div class="legal">
+          By continuing you agree to FreshMart's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. We'll occasionally text you about your orders — never spam.
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <!-- COMPACT TRUST ROW -->
+  <div class="trust">
+    <div class="trust-pill">
+      <span class="ic">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      Bank-grade encryption
+    </div>
+    <div class="trust-pill">
+      <span class="ic">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      One-tap OTP login
+    </div>
+    <div class="trust-pill">
+      <span class="ic">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </span>
+      Cancel up to 60 sec
+    </div>
+    <div class="trust-pill">
+      <span class="ic">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </span>
+      Human support, 6 AM – 12 AM
+    </div>
+  </div>
+
+<script>
+  function setMode(mode){
+    document.body.dataset.mode = mode;
+    document.getElementById('t-login').classList.toggle('active', mode==='login');
+    document.getElementById('t-signup').classList.toggle('active', mode==='signup');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
