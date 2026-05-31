@@ -1,7 +1,7 @@
 import { api } from './api';
 
-export const checkStock      = (items)                    => api.post('/api/orders/check-stock', { items });
-export const validateCoupon  = (code, subtotal)           => api.post('/api/orders/validate-coupon', { code, subtotal });
+export const checkStock      = (items, deliveryAddress)   => api.post('/api/orders/check-stock', { items, deliveryAddress });
+export const validateCoupon  = (code, orderSubtotal)      => api.post('/api/orders/validate-coupon', { code, orderSubtotal });
 export const placeOrder      = (payload)                  => api.post('/api/orders', payload);
 export const getOrders       = ()                         => api.get('/api/orders');
 export const getOrder        = (id)                       => api.get(`/api/orders/${id}`);

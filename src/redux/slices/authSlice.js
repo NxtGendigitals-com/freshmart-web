@@ -1,7 +1,7 @@
 'use client';
 
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { setTokens, clearTokens, api } from '@/lib/api';
+import { setTokens, clearTokens, getRefresh, api } from '@/lib/api';
 
 export const fetchMe = createAsyncThunk('auth/fetchMe', async (_arg, { rejectWithValue }) => {
   try { return await api.get('/api/users/me'); }
@@ -10,7 +10,8 @@ export const fetchMe = createAsyncThunk('auth/fetchMe', async (_arg, { rejectWit
 
 export const logoutThunk = createAsyncThunk('auth/logoutThunk', async (_arg, { dispatch }) => {
   // Fire-and-forget; we always clear local state even if the server is down.
-  try { await api.post('/api/auth/logout'); } catch {}
+  // Send the refresh token so the server can revoke it (blocklist).
+  try { await api.post('/api/auth/logout', { refreshToken: getRefresh() }); } catch {}
   dispatch(logout());
 });
 

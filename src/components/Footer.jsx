@@ -10,7 +10,7 @@ export default function Footer() {
           <div>
             <span className="text-[11.5px] tracking-widest uppercase font-extrabold text-accent-warm">Stay in the loop</span>
             <h3 className="font-serif font-medium text-[36px] sm:text-[44px] leading-[1.05] tracking-tight mt-2">Get the harvest brief, <em className="italic text-accent-warm">every Sunday</em>.</h3>
-            <p className="text-[14.5px] opacity-80 max-w-[440px] mt-2">What's peak-season, which farms are picking, and one recipe to try this week. No spam — promise.</p>
+            <p className="text-[14.5px] opacity-80 max-w-[440px] mt-2">What&apos;s peak-season, which farms are picking, and one recipe to try this week. No spam — promise.</p>
           </div>
           <div className="flex gap-2.5">
             <input type="email" placeholder="you@example.com" className="flex-1 h-[54px] px-4 rounded-[13px] bg-white/10 border border-white/20 text-white placeholder:text-white/50 outline-none focus:border-accent-warm" />

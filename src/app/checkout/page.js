@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, CreditCard, Home, MapPin, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Home, MapPin, Wallet } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { clearCart, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
@@ -15,10 +15,11 @@ const FALLBACK_ADDRESSES = [
   { _id: 'a1', label: 'Home',   line1: 'Flat 304, Greenwood Apts',  city: 'Sector 18, Noida', pin: '201301', isDefault: true },
   { _id: 'a2', label: 'Office', line1: 'Tower B, 7th floor, Embassy', city: 'Indiranagar, Bangalore', pin: '560038' },
 ];
+// Payment ids must match the backend enum: 'upi' | 'cod'. (Card is not yet
+// supported server-side, so it is intentionally not offered here.)
 const PAYMENTS = [
-  { id: 'phonepe', label: 'PhonePe / UPI',   sub: 'Pay via UPI app',     ic: <Wallet size={18} /> },
-  { id: 'card',    label: 'Credit / Debit card', sub: 'Visa, Mastercard, Rupay', ic: <CreditCard size={18} /> },
-  { id: 'cod',     label: 'Cash on delivery', sub: 'Pay the rider in cash', ic: <Home size={18} /> },
+  { id: 'upi', label: 'PhonePe / UPI',   sub: 'Pay via UPI app',     ic: <Wallet size={18} /> },
+  { id: 'cod', label: 'Cash on delivery', sub: 'Pay the rider in cash', ic: <Home size={18} /> },
 ];
 
 export default function CheckoutPage() {
@@ -29,7 +30,7 @@ export default function CheckoutPage() {
   const activeAddressId = useAppSelector((s) => s.location.activeAddressId);
 
   const [addresses, setAddresses] = useState([]);
-  const [pay,  setPay]  = useState('phonepe');
+  const [pay,  setPay]  = useState('upi');
   const [promo, setPromo] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
@@ -52,7 +53,6 @@ export default function CheckoutPage() {
   }, []);
 
   const activeAddr = addresses.find((a) => (a._id || a.id) === activeAddressId) ?? addresses[0] ?? null;
-  const addr       = activeAddr?._id || activeAddr?.id || null;
 
   const delivery = subtotal >= 399 ? 0 : 29;
   const total = Math.max(0, subtotal + delivery - discount);
@@ -62,7 +62,7 @@ export default function CheckoutPage() {
     if (!promo) return;
     try {
       const res = await validateCoupon(promo, subtotal);
-      const d = res?.discount ?? res?.amount ?? 0;
+      const d = res?.discountAmount ?? res?.discount ?? res?.amount ?? 0;
       setDiscount(d);
       setCouponMsg(d > 0 ? `Applied — saving ₹${d}` : 'Coupon accepted');
     } catch (e) { setDiscount(0); setCouponMsg(e.message || 'Invalid code'); }
@@ -70,15 +70,32 @@ export default function CheckoutPage() {
 
   async function placeOrder() {
     if (items.length === 0) { setErr('Your cart is empty'); return; }
-    if (!addr) { setErr('Please select a delivery address'); return; }
+    if (!activeAddr) { setErr('Please select a delivery address'); return; }
+    if (activeAddr.lat == null || activeAddr.lng == null) {
+      setErr('This address has no map location. Please edit it and set a pin on the map.');
+      return;
+    }
     setBusy(true); setErr('');
     try {
-      const cartItems = items.map((i) => ({ productId: i.productId, qty: i.qty }));
-      // Pre-check stock so we fail before opening a payment.
-      try { await checkStock(cartItems); } catch (e) { throw new Error(e.message || 'Some items are out of stock'); }
+      // Backend contract: items use `quantity`, and a full deliveryAddress
+      // object with coordinates is required (it never resolves an addressId).
+      const cartItems = items.map((i) => ({ productId: i.productId, quantity: i.qty }));
+      const deliveryAddress = {
+        lat: activeAddr.lat,
+        lng: activeAddr.lng,
+        fullAddress: activeAddr.fullAddress || [activeAddr.line1, activeAddr.city, activeAddr.pin].filter(Boolean).join(', '),
+        label: activeAddr.label || undefined,
+      };
+      // Pre-check serviceability so we fail before opening a payment.
+      let stockRes;
+      try { stockRes = await checkStock(cartItems, deliveryAddress); }
+      catch (e) { throw new Error(e.message || 'Some items are out of stock'); }
+      if (stockRes && stockRes.serviceable === false) {
+        throw new Error(stockRes.reason || 'Not serviceable in your area');
+      }
 
       const order = await apiPlaceOrder({
-        addressId: addr,
+        deliveryAddress,
         paymentMethod: pay,
         couponCode: promo || undefined,
         items: cartItems,
