@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Briefcase, CheckCircle, Home, MapPin, Navigation } from 'lucide-react';
 import MapPicker from '@/components/MapPicker';
@@ -204,6 +204,14 @@ function Field({ label, children }) {
 
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function NewAddressPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewAddressInner />
+    </Suspense>
+  );
+}
+
+function NewAddressInner() {
   const router       = useRouter();
   const searchParams = useSearchParams();
   const editId       = searchParams.get('editId');

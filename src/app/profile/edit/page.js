@@ -51,7 +51,7 @@ export default function ProfileEditPage() {
           <div className="flex items-center gap-5 mb-7">
             <div className="relative">
               <span className="w-20 h-20 rounded-2xl bg-tint text-primary grid place-items-center font-serif font-extrabold text-[28px] overflow-hidden">
-                {avatar ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : (name || '?')[0]}
+                {avatar ? <img src={avatar} alt="" loading="lazy" className="w-full h-full object-cover" /> : (name || '?')[0]}
               </span>
               <label className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-primary text-white! grid place-items-center cursor-pointer border-2 border-white">
                 <Camera size={14} />

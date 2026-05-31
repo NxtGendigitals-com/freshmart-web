@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
+import SmartImage from '@/components/SmartImage';
 
 const INTERVAL = 4500; // ms between auto-advances
 
@@ -32,10 +33,12 @@ export default function HeroBannerCarousel({ banners = [] }) {
   const banner = banners[idx];
 
   const img = (
-    <img
+    <SmartImage
       src={banner.imageUrl}
       alt={banner.title || 'Hero Banner'}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+      sizes="(max-width: 1024px) 100vw, 66vw"
+      priority
+      className="object-cover"
       key={banner._id}
     />
   );

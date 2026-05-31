@@ -20,7 +20,7 @@ export default async function BrowsePage({ searchParams }) {
           const iconSrc = categoryIcon(tile || category);
           return (
             <div className="rounded-[24px] p-6 sm:p-10 mb-8 border border-cream-2 flex items-center gap-5" style={{ backgroundColor: asset.bg }}>
-              <img src={iconSrc} alt="" className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0" />
+              <img src={iconSrc} alt="" loading="lazy" className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0" />
               <div className="min-w-0">
                 <h1 className="font-serif font-semibold text-[28px] sm:text-[44px] tracking-tight capitalize truncate">{tile?.name || category}</h1>
                 <p className="text-[13.5px] sm:text-[14.5px] text-ink-2 mt-1.5 max-w-[520px]">{all.length} fresh items, sourced from nearby farms.</p>
@@ -41,7 +41,7 @@ export default async function BrowsePage({ searchParams }) {
               const asset = categoryAsset(c.slug);
               return (
                 <Link key={c.slug} href={`/browse?category=${c.slug}`} className="aspect-[1/1.1] rounded-[18px] p-4 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition-transform border border-line" style={{ backgroundColor: asset.bg }}>
-                  <img src={categoryIcon(c)} alt="" className="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform duration-300 hover:scale-110" />
+                  <img src={categoryIcon(c)} alt="" loading="lazy" className="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform duration-300 hover:scale-110" />
                   <div className="mt-3">
                     <div className="font-extrabold text-[15px] tracking-tight capitalize">{c.name}</div>
                     {c.count != null && <div className="text-[11px] text-ink-3 font-semibold">{c.count} items</div>}

@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { addItem, updateQty, selectCartItems } from '@/redux/slices/cartSlice';
 import { toggle, isWishlisted } from '@/redux/slices/wishlistSlice';
 import { productImageFor } from '@/lib/categoryAssets';
+import SmartImage from '@/components/SmartImage';
 
 const BADGE_STYLES = {
   green: 'bg-primary text-white!',
@@ -31,12 +32,12 @@ export default function ProductCard({ product }) {
       <Link href={`/product/${id}`} className="block">
         <div className="aspect-square rounded-2xl relative overflow-hidden grid place-items-center" style={{ backgroundColor: img.bg }}>
           {hasImage ? (
-            <img
+            <SmartImage
               src={img.src}
               alt={name || ''}
-              loading="lazy"
+              sizes="(max-width: 640px) 50vw, 220px"
               onError={() => setImgErr(true)}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
@@ -12,6 +12,14 @@ const RECENT   = ['Alphonso mango', 'Coriander', 'Sourdough', 'Farm milk'];
 const TRENDING = ['Strawberries', 'Free-range eggs', 'Paneer', 'Atta'];
 
 export default function SearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <SearchInner />
+    </Suspense>
+  );
+}
+
+function SearchInner() {
   const searchParams = useSearchParams();
   const [q, setQ]           = useState(() => searchParams.get('q') || '');
   const [results, setResults] = useState([]);

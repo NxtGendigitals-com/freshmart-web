@@ -85,6 +85,7 @@ export default function LoginPage() {
           email: email.trim(),
           confirmEmail: email.trim(),
           phone,
+          ...(referral.trim() ? { referralCode: referral.trim().toUpperCase() } : {}),
         });
       } catch (regErr) {
         // If account already exists just continue to verify
@@ -316,6 +317,17 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     className="flex-1 outline-none bg-transparent text-[15px] min-w-0"
+                    disabled={otpSent}
+                  />
+                </Field>
+
+                <Field label="Referral code (optional)">
+                  <input
+                    type="text"
+                    value={referral}
+                    onChange={(e) => setReferral(e.target.value.toUpperCase())}
+                    placeholder="Friend's code"
+                    className="flex-1 outline-none bg-transparent text-[15px] min-w-0 uppercase tracking-wide"
                     disabled={otpSent}
                   />
                 </Field>

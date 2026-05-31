@@ -11,6 +11,10 @@ import HeroBannerCarousel from '@/components/HeroBannerCarousel';
 import { getHeroBanners, getDealOfDayBanner, getCategories, getProducts } from '@/lib/products';
 import { categoryAsset, categoryIcon } from '@/lib/categoryAssets';
 
+// Render on every request so newly activated/deactivated banners, prices and
+// products show up immediately (not frozen at build / served from a static cache).
+export const dynamic = 'force-dynamic';
+
 /* ─── Section header — small eyebrow + serif title ────────────────────── */
 function SectionHead({ eyebrow, title, sub, link, color = 'text-primary' }) {
   return (
@@ -135,7 +139,7 @@ export default async function HomePage() {
             const asset = categoryAsset(c.slug);
             return (
               <Link key={c.slug} href={`/browse?category=${c.slug}`} className="group relative rounded-[20px] border border-line aspect-square p-4 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition-transform overflow-hidden" style={{ backgroundColor: asset.bg }}>
-                <img src={categoryIcon(c)} alt="" className="w-[55%] sm:w-[58%] h-auto object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+                <img src={categoryIcon(c)} alt="" loading="lazy" className="w-[55%] sm:w-[58%] h-auto object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
                 <span className="font-bold text-[13px] sm:text-[14px] mt-2 capitalize">{c.name}</span>
                 {c.count != null && (
                   <span className="text-[10.5px] text-ink-3 font-semibold mt-0.5">{c.count} items</span>
@@ -208,6 +212,7 @@ export default async function HomePage() {
                 <img
                   src={dealBanner.imageUrl}
                   alt={dealBanner.title || 'Deal of the Day'}
+                  loading="lazy"
                   className="w-full object-cover rounded-[28px]"
                   style={{ maxHeight: 500 }}
                 />
@@ -216,6 +221,7 @@ export default async function HomePage() {
               <img
                 src={dealBanner.imageUrl}
                 alt={dealBanner.title || 'Deal of the Day'}
+                loading="lazy"
                 className="w-full object-cover rounded-[28px]"
                 style={{ maxHeight: 500 }}
               />

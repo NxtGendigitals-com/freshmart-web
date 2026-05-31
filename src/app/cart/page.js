@@ -37,8 +37,8 @@ export default function CartPage() {
                 <div key={i.productId} className="p-4 sm:p-5 grid grid-cols-[auto_1fr_auto] sm:flex sm:items-center gap-3 sm:gap-4">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden grid place-items-center shrink-0" style={{ backgroundColor: img.bg }}>
                     {img.isReal
-                      ? <img src={img.src} alt={i.name || ''} className="w-full h-full object-cover" />
-                      : <img src={img.src} alt={i.category || ''} className="w-3/5 h-auto object-contain" />}
+                      ? <img src={img.src} alt={i.name || ''} loading="lazy" className="w-full h-full object-cover" />
+                      : <img src={img.src} alt={i.category || ''} loading="lazy" className="w-3/5 h-auto object-contain" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-bold text-[14px] sm:text-[15px] truncate">{i.name}</h3>

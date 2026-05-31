@@ -49,7 +49,7 @@ function CategoryRailInner() {
             >
               <span className="w-6 h-6 rounded-full grid place-items-center overflow-hidden shrink-0" style={{ backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : asset.bg }}>
                 {iconSrc
-                  ? <img src={iconSrc} alt="" className="w-4 h-4 object-contain" />
+                  ? <img src={iconSrc} alt="" loading="lazy" className="w-4 h-4 object-contain" />
                   : <span className="text-[12px]">★</span>}
               </span>
               <span className="capitalize">{c.name}</span>

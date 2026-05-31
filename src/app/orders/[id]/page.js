@@ -98,8 +98,8 @@ export default async function OrderDetailPage({ params }) {
                     <div key={idx} className="py-3.5 flex items-center gap-4">
                       <div className="w-14 h-14 rounded-xl overflow-hidden grid place-items-center shrink-0" style={{ backgroundColor: img.bg }}>
                         {img.isReal
-                          ? <img src={img.src} alt={i.n} className="w-full h-full object-cover" />
-                          : <img src={img.src} alt={i.category || ''} className="w-3/5 h-auto object-contain" />}
+                          ? <img src={img.src} alt={i.n} loading="lazy" className="w-full h-full object-cover" />
+                          : <img src={img.src} alt={i.category || ''} loading="lazy" className="w-3/5 h-auto object-contain" />}
                       </div>
                       <div className="flex-1 min-w-0"><div className="font-bold text-[14.5px] truncate">{i.n}</div><div className="text-[12.5px] text-ink-3">× {i.q}</div></div>
                       <div className="font-serif font-bold text-[16px]">₹{i.p * i.q}</div>

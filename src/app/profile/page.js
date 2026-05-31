@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bell, ChevronRight, Gift, Heart, HelpCircle,
-  LogOut, MapPin, Package, Shield, Pencil,
+  LogOut, MapPin, Package, Shield, Pencil, Copy, Check,
 } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -46,6 +46,7 @@ export default function ProfilePage() {
 
   const [orderCount,   setOrderCount]   = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
+  const [copied,       setCopied]       = useState(false);
 
   useEffect(() => {
     if (accessToken) dispatch(fetchMe());
@@ -74,6 +75,15 @@ export default function ProfilePage() {
   async function handleLogout() {
     await dispatch(logoutThunk());
     router.push('/');
+  }
+
+  async function copyCode() {
+    if (!user.referralCode) return;
+    try {
+      await navigator.clipboard.writeText(user.referralCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard unavailable */ }
   }
 
   return (
@@ -147,6 +157,27 @@ export default function ProfilePage() {
                   </div>
                 ))}
               </div>
+
+              {/* Referral code */}
+              {user.referralCode && (
+                <div className="bg-white rounded-[22px] p-6" style={{ border: '1px solid var(--color-line)' }}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Gift size={15} className="text-primary" />
+                    <p className="text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-4">Your referral code</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-[20px] tracking-[0.15em] text-ink flex-1 truncate">{user.referralCode}</span>
+                    <button
+                      onClick={copyCode}
+                      className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-primary px-3 py-2 rounded-lg transition-colors hover:bg-tint-2"
+                      style={{ backgroundColor: 'var(--color-tint)', border: '1px solid var(--color-tint-2)' }}
+                    >
+                      {copied ? <><Check size={13} strokeWidth={2.5} /> Copied</> : <><Copy size={13} strokeWidth={2.5} /> Copy</>}
+                    </button>
+                  </div>
+                  <p className="text-[12px] text-ink-3 mt-2.5 leading-[1.5]">Share with friends — they enter it when they sign up.</p>
+                </div>
+              )}
 
               {/* Sign out */}
               <button

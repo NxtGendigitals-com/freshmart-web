@@ -10,6 +10,7 @@ import TopBar from '@/components/TopBar';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
+import SmartImage from '@/components/SmartImage';
 import { getProduct, getProducts } from '@/lib/products';
 import { categoryAsset } from '@/lib/categoryAssets';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -123,12 +124,12 @@ export default function ProductPage({ params }) {
                       key={i}
                       onClick={() => isReal && setThumb(i)}
                       disabled={!isReal}
-                      className={`shrink-0 w-16 h-16 sm:w-[80px] sm:h-[80px] rounded-xl overflow-hidden border-[1.5px] transition-all grid place-items-center ${isReal && thumb === i ? 'border-primary shadow-[0_0_0_3px_var(--color-tint)]' : 'border-line'}`}
+                      className={`relative shrink-0 w-16 h-16 sm:w-[80px] sm:h-[80px] rounded-xl overflow-hidden border-[1.5px] transition-all grid place-items-center ${isReal && thumb === i ? 'border-primary shadow-[0_0_0_3px_var(--color-tint)]' : 'border-line'}`}
                       style={{ backgroundColor: isReal ? '#F5F6F2' : categoryAsset(product.category).bg }}
                     >
                       {isReal
-                        ? <img src={src} alt="" className="w-full h-full object-cover" />
-                        : <img src={categoryAsset(product.category).icon} alt="" className="w-3/5 h-auto object-contain opacity-70" />}
+                        ? <SmartImage src={src} alt="" sizes="80px" className="object-cover" />
+                        : <img src={categoryAsset(product.category).icon} alt="" loading="lazy" className="w-3/5 h-auto object-contain opacity-70" />}
                     </button>
                   );
                 });
@@ -169,11 +170,12 @@ export default function ProductPage({ params }) {
               </div>
 
               {hasImages ? (
-                <img src={images[thumb] || images[0]} alt={product.name} className="absolute inset-0 w-full h-full object-cover" />
+                <SmartImage src={images[thumb] || images[0]} alt={product.name} priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               ) : (
                 <img
                   src={categoryAsset(product.category).icon}
                   alt={product.category || ''}
+                  loading="lazy"
                   className="relative z-[1] w-[55%] h-auto object-contain"
                   style={{ filter: `drop-shadow(0 28px 50px rgba(${theme.shadow},0.4))` }}
                 />

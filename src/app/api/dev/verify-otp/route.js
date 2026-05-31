@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { otpStore } from '../send-otp/route';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000';
 
 export async function POST(req) {
   const { phone, otp } = await req.json();
@@ -8,21 +9,18 @@ export async function POST(req) {
     return NextResponse.json({ success: false, message: 'Phone and OTP required' }, { status: 400 });
   }
 
-  const entry = otpStore.get(phone);
+  try {
+    const backendRes = await fetch(`${API_BASE}/api/auth/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, otp }),
+    });
 
-  if (!entry) {
-    return NextResponse.json({ success: false, message: 'OTP not found — request a new one' }, { status: 400 });
+    // Forward the backend response verbatim (includes tokens + user on success).
+    const data = await backendRes.json();
+    return NextResponse.json(data, { status: backendRes.status });
+  } catch (err) {
+    console.error('[DEV] verify-otp proxy error:', err.message);
+    return NextResponse.json({ success: false, message: 'Backend unavailable' }, { status: 502 });
   }
-
-  if (Date.now() > entry.expiresAt) {
-    otpStore.delete(phone);
-    return NextResponse.json({ success: false, message: 'OTP has expired' }, { status: 400 });
-  }
-
-  if (entry.otp !== otp) {
-    return NextResponse.json({ success: false, message: 'Incorrect OTP' }, { status: 400 });
-  }
-
-  otpStore.delete(phone);
-  return NextResponse.json({ success: true, message: 'OTP verified' });
 }
