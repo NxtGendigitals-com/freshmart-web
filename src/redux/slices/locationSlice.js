@@ -13,8 +13,11 @@ const locationSlice = createSlice({
     loading: false,
     hydrated: false,
     activeAddressId: null,  // string | null
+    productRefreshKey: 0,   // bumped on every vendor:availability socket event
   },
   reducers: {
+    // Bump to force product surfaces to re-fetch (a vendor went on/offline).
+    bumpProductRefresh(state) { state.productRefreshKey += 1; },
     hydrate(state) {
       if (typeof window === 'undefined') return;
       try {
@@ -52,5 +55,5 @@ const locationSlice = createSlice({
   },
 });
 
-export const { hydrate, setLocation, setActiveAddressId, setLoading } = locationSlice.actions;
+export const { hydrate, setLocation, setActiveAddressId, setLoading, bumpProductRefresh } = locationSlice.actions;
 export default locationSlice.reducer;

@@ -6,6 +6,7 @@ import { Heart, Minus, Plus, Star, Timer } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { addItem, updateQty, selectCartItems } from '@/redux/slices/cartSlice';
 import { toggle, isWishlisted } from '@/redux/slices/wishlistSlice';
+import { selectLang } from '@/redux/slices/languageSlice';
 import { productImageFor } from '@/lib/categoryAssets';
 import SmartImage from '@/components/SmartImage';
 
@@ -19,6 +20,9 @@ const BADGE_STYLES = {
 export default function ProductCard({ product }) {
   const { id, name, meta, price, oldPrice, rating, badges = [], time = '10 min' } = product;
   const dispatch = useAppDispatch();
+  const lang = useAppSelector(selectLang);
+  // Show the Hindi name when the user prefers Hindi and one is available.
+  const displayName = lang === 'hi' && product.nameHi ? product.nameHi : name;
   const fav = useAppSelector(isWishlisted(id));
   const cartItems = useAppSelector(selectCartItems);
   const inCart = cartItems.find((i) => i.productId === id);
@@ -89,7 +93,7 @@ export default function ProductCard({ product }) {
       </button>
 
       <Link href={`/product/${id}`} className="block px-1 mt-3">
-        <h4 className="text-[14.5px] font-bold leading-snug tracking-tight line-clamp-2 min-h-[40px]">{name}</h4>
+        <h4 className="text-[14.5px] font-bold leading-snug tracking-tight line-clamp-2 min-h-[40px]">{displayName}</h4>
         <div className="text-[11.5px] text-ink-3 mt-1 font-medium">{meta}</div>
       </Link>
 

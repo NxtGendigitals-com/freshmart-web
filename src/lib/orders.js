@@ -8,6 +8,8 @@ export const getOrder        = (id)                       => api.get(`/api/order
 export const cancelOrder     = (id, reason)               => api.patch(`/api/orders/${id}/cancel`, { reason });
 export const rateOrder       = (id, body)                 => api.post(`/api/orders/${id}/rate`, body);
 
-export const createPaymentOrder = (orderId, amount)       => api.post('/api/payments/create-order', { orderId, amount });
+// `payload` mirrors the mobile app: { orderId, amount, redirectUrl, callbackUrl }.
+// `amount` must be the backend-computed `totalAmount`, not a client estimate.
+export const createPaymentOrder = (payload)               => api.post('/api/payments/create-order', payload);
 export const confirmCod         = (orderId)               => api.post('/api/payments/cod-confirm', { orderId });
 export const checkPaymentStatus = (txnId)                 => api.get(`/api/payments/status/${txnId}`);

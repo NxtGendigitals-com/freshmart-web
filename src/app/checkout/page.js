@@ -9,12 +9,9 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { clearCart, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
 import { setActiveAddressId } from '@/redux/slices/locationSlice';
 import { getAddresses } from '@/lib/users';
+import { API_BASE } from '@/lib/api';
 import { checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
 
-const FALLBACK_ADDRESSES = [
-  { _id: 'a1', label: 'Home',   line1: 'Flat 304, Greenwood Apts',  city: 'Sector 18, Noida', pin: '201301', isDefault: true },
-  { _id: 'a2', label: 'Office', line1: 'Tower B, 7th floor, Embassy', city: 'Indiranagar, Bangalore', pin: '560038' },
-];
 // Payment ids must match the backend enum: 'upi' | 'cod'. (Card is not yet
 // supported server-side, so it is intentionally not offered here.)
 const PAYMENTS = [
@@ -41,13 +38,13 @@ export default function CheckoutPage() {
     (async () => {
       try {
         const data = await getAddresses();
-        const list = Array.isArray(data) ? data : (data?.addresses || FALLBACK_ADDRESSES);
+        const list = Array.isArray(data) ? data : (data?.addresses || []);
         setAddresses(list);
         if (!activeAddressId && list.length > 0) {
           dispatch(setActiveAddressId(list[0]._id || list[0].id));
         }
       } catch {
-        setAddresses(FALLBACK_ADDRESSES);
+        setAddresses([]);
       }
     })();
   }, []);
@@ -100,19 +97,34 @@ export default function CheckoutPage() {
         couponCode: promo || undefined,
         items: cartItems,
       });
-      const orderId = order?._id || order?.orderId || 'OD-NEW';
+      // The backend returns the canonical id and total. Use them — never a
+      // client-side estimate — so the charged amount matches the placed order.
+      const orderId = order?.orderId || order?._id;
+      if (!orderId) throw new Error('Could not create the order. Please try again.');
+      const serverTotal = order?.totalAmount ?? total;
 
       if (pay === 'cod') {
         await confirmCod(orderId).catch(() => {});
         dispatch(clearCart());
-        router.push(`/order-success?orderId=${orderId}&total=${total}`);
+        router.push(`/order-success?orderId=${orderId}&total=${serverTotal}`);
         return;
       }
-      const payRes = await createPaymentOrder(orderId, total);
-      if (payRes?.redirectUrl) { window.location.href = payRes.redirectUrl; return; }
-      const txnId = payRes?.merchantTransactionId || payRes?.txnId;
+
+      // UPI: hand off to PhonePe. redirectUrl brings the user back to our
+      // status page; callbackUrl is the gateway's server-to-server webhook.
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const payRes = await createPaymentOrder({
+        orderId,
+        amount: serverTotal,
+        redirectUrl: `${origin}/payment/status?orderId=${orderId}&total=${serverTotal}`,
+        callbackUrl: `${API_BASE}/api/payments/callback`,
+      });
       dispatch(clearCart());
-      router.push(`/payment/status?txnId=${txnId}&orderId=${orderId}`);
+      const payUrl = payRes?.paymentUrl || payRes?.redirectUrl;
+      if (payUrl) { window.location.href = payUrl; return; }
+      // No hosted page returned — fall back to polling by transaction id.
+      const txnId = payRes?.merchantTransactionId || payRes?.txnId;
+      router.push(`/payment/status?txnId=${txnId}&orderId=${orderId}&total=${serverTotal}`);
     } catch (e) {
       setErr(e.message);
     } finally { setBusy(false); }

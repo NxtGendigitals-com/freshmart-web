@@ -1,21 +1,5 @@
 import { api } from './api';
 
-// Minimal demo catalog used as a fallback when the backend is offline. Mirrors
-// the shape `normalizeProduct` returns. No images — surfaces show their
-// "no image" placeholder until the gateway provides real `coverImage` URLs.
-const FALLBACK_PRODUCTS = [
-  { id: 'demo-1',  name: 'Country tomatoes',            category: 'vegetables', unit: 'kg',  meta: '500 g',        price:  38, oldPrice:  48, rating: '4.6' },
-  { id: 'demo-2',  name: 'Baby spinach',                category: 'vegetables', unit: 'kg',  meta: '200 g pack',   price:  45,                rating: '4.9' },
-  { id: 'demo-3',  name: 'Broccoli florets',            category: 'vegetables', unit: 'kg',  meta: '300 g',        price:  64, oldPrice:  80, rating: '4.5' },
-  { id: 'demo-4',  name: 'Alphonso mango, Ratnagiri',   category: 'fruits',     unit: 'kg',  meta: '1 box · 12 pcs', price: 449, oldPrice: 699, rating: '4.8' },
-  { id: 'demo-5',  name: 'Strawberries, Mahabaleshwar', category: 'fruits',     unit: 'kg',  meta: '250 g punnet', price: 120, oldPrice: 160, rating: '4.7' },
-  { id: 'demo-6',  name: 'Farm milk, full cream',       category: 'dairy',      unit: 'L',   meta: '1 L',          price:  68,                rating: '4.9' },
-  { id: 'demo-7',  name: 'Salted butter, white',        category: 'dairy',      unit: 'kg',  meta: '200 g block',  price: 110, oldPrice: 125, rating: '4.8' },
-  { id: 'demo-8',  name: 'Brown eggs, free-range',      category: 'dairy',      unit: 'pcs', meta: '10 pcs',       price:  95, oldPrice: 110, rating: '4.8' },
-  { id: 'demo-9',  name: 'Sourdough loaf',              category: 'bakery',     unit: 'pc',  meta: '500 g',        price: 185,                rating: '4.7' },
-  { id: 'demo-10', name: 'Red chilli powder',           category: 'spices',     unit: 'kg',  meta: '200 g jar',    price: 140,                rating: '4.6' },
-].map((p) => ({ ...p, coverImage: null, images: [], badges: [], description: '', season: 'all', sellingPrice: p.price, _id: p.id }));
-
 /** Normalize a backend product into the shape ProductCard expects. */
 export function normalizeProduct(p) {
   if (!p) return null;
@@ -42,24 +26,54 @@ export function normalizeProduct(p) {
   };
 }
 
-/** Fetch product list from the gateway. Falls back to demo data when offline. */
-export async function getProducts({ category, search, lang, limit } = {}) {
-  const cat = category ? String(category).toLowerCase() : undefined;
+/**
+ * Build the `/api/products` query string. Mirrors the mobile app: when `lat`/
+ * `lng` are supplied the gateway filters to products from online vendors that
+ * serve the user's location. No coords → the full catalog (used server-side
+ * where the client's location isn't available).
+ */
+function buildProductsQuery({ category, search, lang, limit, lat, lng } = {}) {
   const qs = new URLSearchParams();
-  if (cat)    qs.set('category', cat);
-  if (search) qs.set('search', search);
-  if (lang)   qs.set('lang', lang);
-  if (limit)  qs.set('limit', String(limit));
+  const cat = category ? String(category).toLowerCase() : undefined;
+  if (cat)              qs.set('category', cat);
+  if (search)           qs.set('search', search);
+  if (lang)             qs.set('lang', lang);
+  if (limit)            qs.set('limit', String(limit));
+  if (lat != null && lng != null) { qs.set('lat', String(lat)); qs.set('lng', String(lng)); }
+  return qs;
+}
+
+/**
+ * Fetch the product list from the gateway. Returns the (possibly empty) list —
+ * no demo/placeholder data, so an empty result honestly reflects "no products
+ * available" (e.g. no vendor online nearby). On a network error returns `[]`.
+ */
+export async function getProducts(opts = {}) {
+  const qs = buildProductsQuery(opts);
   try {
     const data = await api.get(`/api/products${qs.toString() ? `?${qs}` : ''}`);
     const list = Array.isArray(data) ? data : data?.products || data?.items || [];
-    if (!list.length) throw new Error('empty');
     return list.map(normalizeProduct).filter(Boolean);
   } catch {
-    let list = FALLBACK_PRODUCTS;
-    if (cat)    list = list.filter((p) => p.category === cat);
-    if (search) list = list.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
-    return list;
+    return [];
+  }
+}
+
+/**
+ * Like `getProducts` but distinguishes a real (possibly empty) response from a
+ * network failure. `ok: false` means the request failed — callers (e.g. cart
+ * cleanup) must NOT treat that as "nothing available". Used by the client-side
+ * AvailabilityProvider so a transient outage never wipes the cart or flashes
+ * the empty state.
+ */
+export async function fetchAvailableProducts(opts = {}) {
+  const qs = buildProductsQuery(opts);
+  try {
+    const data = await api.get(`/api/products${qs.toString() ? `?${qs}` : ''}`);
+    const list = Array.isArray(data) ? data : data?.products || data?.items || [];
+    return { ok: true, products: list.map(normalizeProduct).filter(Boolean) };
+  } catch {
+    return { ok: false, products: [] };
   }
 }
 
@@ -68,7 +82,7 @@ export async function getProduct(id) {
     const data = await api.get(`/api/products/${id}`);
     return normalizeProduct(data);
   } catch {
-    return FALLBACK_PRODUCTS.find((p) => p.id === id) || null;
+    return null;
   }
 }
 

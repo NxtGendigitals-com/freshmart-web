@@ -14,11 +14,20 @@ export default function OrderSuccessPage() {
   );
 }
 
+const GRID_COLS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' };
+
 function Inner() {
   const sp = useSearchParams();
-  const orderId = sp.get('orderId') || 'OD-2418';
-  const total = sp.get('total') || '486';
+  // No phantom fallbacks — only show what the order flow actually passed.
+  const orderId = sp.get('orderId') || '';
+  const total = sp.get('total') || '';
   const eta = sp.get('eta') || '10 min';
+
+  const stats = [
+    orderId && { ic: <Package size={18} />, label: 'Order', v: `#${orderId}` },
+    { ic: <Clock size={18} />, label: 'ETA', v: eta },
+    total && { ic: <Truck size={18} />, label: 'Total', v: `₹${total}` },
+  ].filter(Boolean);
 
   return (
     <Shell>
@@ -28,17 +37,23 @@ function Inner() {
           <h1 className="font-serif font-semibold text-[36px] tracking-tight">Order placed!</h1>
           <p className="text-ink-3 mt-2">We've sent the order to the nearest vendor. Your rider is on the way.</p>
 
-          <div className="grid grid-cols-3 gap-2 mt-7 max-w-[440px] mx-auto">
-            <Stat ic={<Package size={18} />} label="Order" v={`#${orderId}`} />
-            <Stat ic={<Clock size={18} />}   label="ETA"   v={eta} />
-            <Stat ic={<Truck size={18} />}   label="Total" v={`₹${total}`} />
+          <div className={`grid ${GRID_COLS[stats.length]} gap-2 mt-7 max-w-[440px] mx-auto`}>
+            {stats.map((st) => <Stat key={st.label} ic={st.ic} label={st.label} v={st.v} />)}
           </div>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href={`/track/${orderId}`} className="btn-shadow h-[52px] px-6 rounded-[13px] bg-primary text-white! font-extrabold inline-flex items-center justify-center gap-2.5">
-              Track live <ArrowRight size={16} strokeWidth={2.6} />
-            </Link>
-            <Link href={`/orders/${orderId}`} className="h-[52px] px-6 rounded-[13px] border-[1.5px] border-line bg-white font-bold inline-flex items-center justify-center">View order</Link>
+            {orderId ? (
+              <>
+                <Link href={`/track/${orderId}`} className="btn-shadow h-[52px] px-6 rounded-[13px] bg-primary text-white! font-extrabold inline-flex items-center justify-center gap-2.5">
+                  Track live <ArrowRight size={16} strokeWidth={2.6} />
+                </Link>
+                <Link href={`/orders/${orderId}`} className="h-[52px] px-6 rounded-[13px] border-[1.5px] border-line bg-white font-bold inline-flex items-center justify-center">View order</Link>
+              </>
+            ) : (
+              <Link href="/orders" className="btn-shadow h-[52px] px-6 rounded-[13px] bg-primary text-white! font-extrabold inline-flex items-center justify-center gap-2.5">
+                View my orders <ArrowRight size={16} strokeWidth={2.6} />
+              </Link>
+            )}
             <Link href="/" className="h-[52px] px-6 rounded-[13px] text-primary font-bold inline-flex items-center justify-center">Keep shopping</Link>
           </div>
         </div>

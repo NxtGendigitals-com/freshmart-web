@@ -23,17 +23,17 @@ export async function ensurePushTokenRegistered() {
   if (localStorage.getItem(KEY)) return;
   if (Notification.permission === 'denied') return;
 
-  // We don't have Firebase wired yet — use the subscription endpoint of the
-  // Push API as a placeholder so the backend at least sees a stable id.
+  // Only register a *real* Web Push subscription endpoint. We deliberately do
+  // NOT send a fabricated `web-<uuid>` token — a token the backend can't push
+  // to is worse than none (it just bloats the device list). Until Firebase /
+  // web-push is wired and we have a genuine subscription, this no-ops.
   try {
     const reg = await navigator.serviceWorker.ready.catch(() => null);
-    let endpoint;
-    if (reg) {
-      const sub = await reg.pushManager?.getSubscription?.().catch(() => null);
-      endpoint = sub?.endpoint;
-    }
-    const token = endpoint || `web-${crypto.randomUUID()}`;
-    await registerPushToken(token, 'web');
+    const sub = reg ? await reg.pushManager?.getSubscription?.().catch(() => null) : null;
+    const endpoint = sub?.endpoint;
+    if (!endpoint) return; // no real subscription yet — nothing to register
+
+    await registerPushToken(endpoint, 'web');
     localStorage.setItem(KEY, '1');
   } catch {
     /* silent — backend may not have the endpoint yet */

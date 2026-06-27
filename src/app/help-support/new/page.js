@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
-import { api } from '@/lib/api';
+import { submitQuery } from '@/lib/support';
 
 const TOPICS = [
   { id: 'order',     l: 'Order issue',     d: 'Missing, wrong or damaged item' },
@@ -28,8 +28,18 @@ export default function NewTicketPage() {
     if (!subject || !body) { setErr('Subject and details are required'); return; }
     setBusy(true); setErr('');
     try {
-      const res = await api.post('/api/support/queries', { topic, orderId, subject, body });
-      router.push(`/help-support/${res?.query?._id || res?._id || 't1'}`);
+      // Backend only stores a single `message` (min 5 chars); fold the topic,
+      // order ref and subject into it so no context is lost.
+      const topicLabel = TOPICS.find((t) => t.id === topic)?.l || topic;
+      const message = [
+        `[${topicLabel}]${orderId ? ` Order ${orderId}` : ''}`,
+        subject,
+        '',
+        body,
+      ].join('\n').trim();
+      const res = await submitQuery({ message });
+      const newId = res?._id || res?.query?._id;
+      router.push(newId ? `/help-support/${newId}` : '/help-support');
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 

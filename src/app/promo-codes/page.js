@@ -1,31 +1,29 @@
 'use client';
 
-import { Copy, Ticket } from 'lucide-react';
+import Link from 'next/link';
+import { Ticket, ArrowRight } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 
-const PROMOS = [
-  { code: 'FRESH150', t: '₹150 off your next order',    sub: 'Min order ₹399 · Expires May 31', tone: 'bg-tint border-tint-2 text-primary' },
-  { code: 'MANGO35',  t: '35% off Alphonso mangoes',     sub: 'On any 1-dozen box · Expires this Sunday', tone: 'bg-[#FFF1E5] border-[#FCE0C5] text-[#B8530E]' },
-  { code: 'BREAKFAST',t: 'Free bread on milk + eggs',    sub: 'Auto-applied at checkout · This week', tone: 'bg-[#FFEBE6] border-[#FCD0C5] text-accent' },
-];
-
+// There is no "list promo codes" backend endpoint — codes are validated at
+// checkout via POST /api/orders/validate-coupon. So we don't invent codes here;
+// we point the user to where a code is actually applied.
 export default function PromoCodesPage() {
   return (
     <Shell>
-      <main className="max-w-[900px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
-        <PageHeader eyebrow="Wallet" title={<>Your <em className="italic text-primary">promo codes</em>.</>} sub="Tap to copy, then paste at checkout. We auto-apply some too." />
-        <div className="grid sm:grid-cols-2 gap-4">
-          {PROMOS.map((p) => (
-            <div key={p.code} className={`rounded-[20px] p-6 border ${p.tone}`}>
-              <Ticket size={22} />
-              <h3 className="font-serif font-semibold text-[22px] leading-tight tracking-tight mt-3">{p.t}</h3>
-              <p className="text-[13px] mt-1.5 opacity-75">{p.sub}</p>
-              <div className="mt-5 flex items-center gap-2.5 bg-white border border-line rounded-xl p-3">
-                <code className="font-mono font-bold text-[15px] flex-1">{p.code}</code>
-                <button onClick={() => navigator.clipboard?.writeText(p.code)} className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-primary"><Copy size={13} /> Copy</button>
-              </div>
-            </div>
-          ))}
+      <main className="max-w-[760px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
+        <PageHeader eyebrow="Wallet" title={<>Promo <em className="italic text-primary">codes</em>.</>} sub="Have a code? Apply it at checkout — we'll validate it against your cart." />
+
+        <div className="bg-white border border-line rounded-[24px] p-10 text-center">
+          <span className="w-16 h-16 rounded-full bg-tint text-primary grid place-items-center mx-auto mb-5">
+            <Ticket size={28} strokeWidth={1.8} />
+          </span>
+          <h2 className="font-serif font-semibold text-[24px] tracking-tight">Apply a code at checkout</h2>
+          <p className="text-[14px] text-ink-3 mt-2 leading-[1.55] max-w-[440px] mx-auto">
+            Enter your promo code in the “Have a promo code?” box on the checkout page. Valid codes are applied to your order total automatically.
+          </p>
+          <Link href="/cart" className="btn-shadow inline-flex items-center gap-2 mt-6 h-[50px] px-6 rounded-[13px] bg-primary text-white! font-extrabold">
+            Go to cart <ArrowRight size={16} strokeWidth={2.6} />
+          </Link>
         </div>
       </main>
     </Shell>

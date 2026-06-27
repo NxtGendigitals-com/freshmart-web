@@ -6,18 +6,15 @@ import { CheckCircle2, ChevronRight, Clock, Package, Truck, XCircle } from 'luci
 import Shell, { PageHeader } from '@/components/Shell';
 import { getOrders } from '@/lib/orders';
 
-const FALLBACK = [
-  { _id: 'OD-2418',  createdAt: 'Today, 9:42 AM',    status: 'on_the_way', items: [1,2,3,4],          total: 486, eta: '8 min' },
-  { _id: 'OD-2401',  createdAt: 'Yesterday, 6:10 PM',status: 'delivered',  items: [1,2,3,4,5,6],      total: 720 },
-  { _id: 'OD-2367',  createdAt: 'May 12, 2026',      status: 'delivered',  items: [1,2,3],            total: 312 },
-  { _id: 'OD-2351',  createdAt: 'May 09, 2026',      status: 'cancelled',  items: [1,2],              total: 198 },
-];
-
+// Maps the backend ORDER_STATUS enum to a customer-facing badge.
 const STATUS = {
-  pending:    { ic: <Clock size={14} />,        label: 'Pending',    color: 'text-[#B8530E] bg-[#FFF1E5]' },
-  on_the_way: { ic: <Truck size={14} />,        label: 'On the way', color: 'text-[#1565C0] bg-[#E5F0FA]' },
-  delivered:  { ic: <CheckCircle2 size={14} />, label: 'Delivered',  color: 'text-primary bg-tint' },
-  cancelled:  { ic: <XCircle size={14} />,      label: 'Cancelled',  color: 'text-accent bg-[#FFEBE6]' },
+  stock_check:         { ic: <Clock size={14} />,        label: 'Processing',          color: 'text-[#B8530E] bg-[#FFF1E5]' },
+  awaiting_payment:    { ic: <Clock size={14} />,        label: 'Awaiting payment',    color: 'text-[#B8530E] bg-[#FFF1E5]' },
+  confirmed:           { ic: <Truck size={14} />,        label: 'On the way',          color: 'text-[#1565C0] bg-[#E5F0FA]' },
+  partially_delivered: { ic: <Truck size={14} />,        label: 'Partially delivered', color: 'text-[#1565C0] bg-[#E5F0FA]' },
+  delivered:           { ic: <CheckCircle2 size={14} />, label: 'Delivered',           color: 'text-primary bg-tint' },
+  failed:              { ic: <XCircle size={14} />,      label: 'Failed',              color: 'text-accent bg-[#FFEBE6]' },
+  cancelled:           { ic: <XCircle size={14} />,      label: 'Cancelled',           color: 'text-accent bg-[#FFEBE6]' },
 };
 
 function formatDate(s) {
@@ -39,8 +36,8 @@ export default function OrdersPage() {
     (async () => {
       try {
         const data = await getOrders();
-        if (!cancelled) setOrders(Array.isArray(data) ? data : (data?.orders || FALLBACK));
-      } catch { if (!cancelled) setOrders(FALLBACK); }
+        if (!cancelled) setOrders(Array.isArray(data) ? data : (data?.orders || []));
+      } catch { if (!cancelled) setOrders([]); }
       finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
@@ -50,7 +47,9 @@ export default function OrdersPage() {
     tab === 'all'
       ? true
       : tab === 'active'
-      ? o.status !== 'delivered' && o.status !== 'cancelled'
+      ? !['delivered', 'cancelled', 'failed'].includes(o.status)
+      : tab === 'cancelled'
+      ? o.status === 'cancelled' || o.status === 'failed'
       : o.status === tab,
   );
 
@@ -72,9 +71,9 @@ export default function OrdersPage() {
             {filtered.length === 0 ? (
               <div className="bg-white border border-line rounded-[20px] p-10 text-center text-ink-3">No orders here yet.</div>
             ) : filtered.map((o) => {
-              const s = STATUS[o.status] || STATUS.pending;
+              const s = STATUS[o.status] || STATUS.stock_check;
               const id = o._id || o.id;
-              const total = o.total ?? o.amount ?? 0;
+              const total = o.totalAmount ?? o.total ?? 0;
               const items = Array.isArray(o.items) ? o.items.length : (o.itemCount ?? 0);
               return (
                 <Link key={id} href={`/orders/${id}`} className="block bg-white border border-line rounded-[18px] p-5 hover:border-ink-4 transition-colors">

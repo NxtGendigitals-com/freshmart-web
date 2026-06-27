@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { getCategories } from '@/lib/products';
 import { categoryAsset, categoryIcon } from '@/lib/categoryAssets';
+import { useAvailability } from '@/lib/availabilityContext';
 
 export default function CategoryRail() {
   return (
@@ -18,16 +19,24 @@ function CategoryRailInner() {
   const sp = useSearchParams();
   const pathname = usePathname();
   const active = sp.get('category') || (pathname === '/' ? 'all' : null);
-  const [cats, setCats] = useState([]);
+  const { availableSlugs, loaded } = useAvailability();
+  const [allCats, setAllCats] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
     getCategories().then((list) => {
       if (cancelled || !list?.length) return;
-      setCats([{ slug: 'all', name: 'All', icon: null }, ...list]);
+      setAllCats(list);
     });
     return () => { cancelled = true; };
   }, []);
+
+  // Once availability is known, only show aisles that actually have products
+  // nearby. Before that, show all so the rail isn't empty on first paint.
+  const filtered = loaded
+    ? allCats.filter((c) => availableSlugs.has(String(c.slug).toLowerCase()))
+    : allCats;
+  const cats = allCats.length ? [{ slug: 'all', name: 'All', icon: null }, ...filtered] : [];
 
   if (cats.length === 0) return <div className="bg-white border-b border-line h-[52px]" />;
 

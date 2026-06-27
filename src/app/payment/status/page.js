@@ -44,7 +44,12 @@ function Inner() {
 
   useEffect(() => {
     if (state === 'success') {
-      const t = setTimeout(() => router.push(`/order-success?orderId=${sp.get('orderId') || ''}`), 1500);
+      const oid = sp.get('orderId') || '';
+      const tot = sp.get('total') || '';
+      const t = setTimeout(
+        () => router.push(`/order-success?orderId=${oid}${tot ? `&total=${tot}` : ''}`),
+        1500,
+      );
       return () => clearTimeout(t);
     }
   }, [state, router, sp]);

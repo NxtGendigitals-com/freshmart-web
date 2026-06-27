@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import Shell from '@/components/Shell';
@@ -21,6 +22,7 @@ export default function SearchPage() {
 
 function SearchInner() {
   const searchParams = useSearchParams();
+  const coords = useSelector((s) => s.location.coords);
   const [q, setQ]           = useState(() => searchParams.get('q') || '');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -37,18 +39,21 @@ function SearchInner() {
     setQ(param);
   }, [searchParams]);
 
-  // Debounced search against /api/products?search=
+  // Debounced search against /api/products?search= — location-aware like the
+  // app, so results only include products from vendors online near the user.
   useEffect(() => {
     const term = q.trim();
     if (!term) { setResults([]); return; }
     setLoading(true);
     const t = setTimeout(async () => {
-      const list = await getProducts({ search: term });
+      const list = await getProducts(
+        coords ? { search: term, lat: coords.lat, lng: coords.lng } : { search: term },
+      );
       setResults(list);
       setLoading(false);
     }, 250);
     return () => { clearTimeout(t); setLoading(false); };
-  }, [q]);
+  }, [q, coords]);
 
   return (
     <Shell>

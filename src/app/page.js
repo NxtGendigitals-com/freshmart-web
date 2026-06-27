@@ -6,10 +6,10 @@ import {
 import TopBar from '@/components/TopBar';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
-import ProductCard from '@/components/ProductCard';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
-import { getHeroBanners, getDealOfDayBanner, getCategories, getProducts } from '@/lib/products';
-import { categoryAsset, categoryIcon } from '@/lib/categoryAssets';
+import HeroLocation from '@/components/HeroLocation';
+import { NoVendorsBanner, HomeCategories, HomeHarvest, HomeBestsellers } from '@/components/HomeSections';
+import { getHeroBanners, getDealOfDayBanner, getCategories } from '@/lib/products';
 
 // Render on every request so newly activated/deactivated banners, prices and
 // products show up immediately (not frozen at build / served from a static cache).
@@ -43,19 +43,16 @@ function SectionHead({ eyebrow, title, sub, link, color = 'text-primary' }) {
 
 /* ─── HOME ────────────────────────────────────────────────────────────── */
 export default async function HomePage() {
-  // Fetch products, categories, banners and the deal-of-the-day from the
-  // gateway in parallel. All have graceful fallbacks for offline mode.
-  const [harvest, vegBest, fruitBest, categories, heroBanners, dealBanner] = await Promise.all([
-    getProducts({ category: 'vegetables', limit: 8 }),
-    getProducts({ category: 'vegetables', limit: 6 }),
-    getProducts({ category: 'fruits',     limit: 6 }),
+  // Banners + category metadata are location-independent, so they stay
+  // server-fetched. The product-driven sections (categories, harvest,
+  // bestsellers) are rendered client-side from a single location-aware
+  // `/api/products?lat&lng` call (see HomeSections), so they only show
+  // products from vendors currently online near the visitor — matching the app.
+  const [categories, heroBanners, dealBanner] = await Promise.all([
     getCategories(),
     getHeroBanners(),
     getDealOfDayBanner(),
   ]);
-  const HARVEST     = harvest;
-  const BESTSELLERS = [...vegBest, ...fruitBest].slice(0, 10);
-  const CATEGORIES = categories.slice(0, 8);
 
   return (
     <>
@@ -71,6 +68,7 @@ export default async function HomePage() {
             <div className="absolute bottom-0 left-0 w-56 h-56 rounded-full bg-primary-l/20 blur-3xl" />
 
             <div className="relative z-10 flex-1 flex flex-col justify-center p-6 sm:p-12">
+              <HeroLocation />
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/20 rounded-full text-[10px] sm:text-[10.5px] font-bold tracking-widest uppercase backdrop-blur-sm w-fit">
                 <Sun size={11} className="text-accent-warm" /> This morning's harvest · 5:32 AM
               </span>
@@ -126,51 +124,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ============ CATEGORIES — equal grid, scannable ============ */}
-      <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-10 sm:py-14">
-        <SectionHead
-          eyebrow="Shop by aisle"
-          title={<>Pick a <em className="italic text-primary">category</em></>}
-          sub="Real produce, real pantry — no filler. Curated by people who actually cook."
-          link={{ href: '/browse', label: 'All categories' }}
-        />
-        <div className="grid grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
-          {CATEGORIES.map((c) => {
-            const asset = categoryAsset(c.slug);
-            return (
-              <Link key={c.slug} href={`/browse?category=${c.slug}`} className="group relative rounded-[20px] border border-line aspect-square p-4 flex flex-col items-center justify-center text-center hover:-translate-y-1 transition-transform overflow-hidden" style={{ backgroundColor: asset.bg }}>
-                <img src={categoryIcon(c)} alt="" loading="lazy" className="w-[55%] sm:w-[58%] h-auto object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
-                <span className="font-bold text-[13px] sm:text-[14px] mt-2 capitalize">{c.name}</span>
-                {c.count != null && (
-                  <span className="text-[10.5px] text-ink-3 font-semibold mt-0.5">{c.count} items</span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      {/* ============ NO VENDORS ONLINE — empty state ============ */}
+      <NoVendorsBanner />
 
-      {/* ============ TODAY'S PICKS ============ */}
-      <section className="w-full py-10 sm:py-14 bg-white border-y border-line">
-        <div className="px-4 sm:px-6 lg:px-12 xl:px-16">
-          <SectionHead
-            eyebrow="Today's harvest"
-            title={<>Picked this <em className="italic text-primary">morning</em></>}
-            sub="Off the field a few hours ago — limited stock, won't last till tomorrow."
-            link={{ href: '/browse', label: 'See all' }}
-          />
-        </div>
-        {/* Edge-to-edge horizontal carousel — matches app rail */}
-        <div className="-mx-0 overflow-x-auto no-scrollbar">
-          <div className="flex gap-4 px-4 sm:px-6 lg:px-12 xl:px-16 pb-2">
-            {HARVEST.map((p) => (
-              <div key={p.id} className="shrink-0 w-[200px] sm:w-[220px]">
-                <ProductCard product={p} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ============ CATEGORIES — location-aware, gated by availability ============ */}
+      <HomeCategories categories={categories} />
+
+      {/* ============ TODAY'S PICKS — location-aware ============ */}
+      <HomeHarvest />
 
       {/* ============ HOW IT WORKS — clean 3-step ============ */}
       <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-10 sm:py-14 bg-bg">
@@ -230,18 +191,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ============ BESTSELLERS ============ */}
-      <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-10 sm:py-14 bg-bg">
-        <SectionHead
-          eyebrow="Bestsellers"
-          title={<>Loved by the <em className="italic text-primary">neighbourhood</em></>}
-          sub="What 42k+ households are reordering this week."
-          link={{ href: '/browse', label: 'See all' }}
-        />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-          {BESTSELLERS.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </section>
+      {/* ============ BESTSELLERS — location-aware ============ */}
+      <HomeBestsellers />
 
       {/* ============ TRUST GRID — why us ============ */}
       <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-10 sm:py-14 bg-white border-y border-line">

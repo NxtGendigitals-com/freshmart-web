@@ -4,25 +4,39 @@ import Shell from '@/components/Shell';
 import { getOrder } from '@/lib/orders';
 import { productImageFor } from '@/lib/categoryAssets';
 import CancelOrderButton from './CancelOrderButton';
-
-const FALLBACK_STEPS = [
-  { k: 'placed',    l: 'Order placed',     d: 'Today, 9:42 AM', done: true },
-  { k: 'accepted',  l: 'Vendor accepted',  d: '9:44 AM',        done: true },
-  { k: 'packed',    l: 'Packed & ready',   d: '9:51 AM',        done: true },
-  { k: 'on_way',    l: 'On the way',       d: '9:58 AM',        done: true, active: true },
-  { k: 'delivered', l: 'Delivered',        d: 'Est. 10:07 AM',  done: false },
-];
-
-const FALLBACK_ITEMS = [
-  { em: '🥭', n: 'Alphonso mango (12 pcs)', p: 449, q: 1 },
-  { em: '🥬', n: 'Baby spinach 200 g',      p:  45, q: 1 },
-  { em: '🥛', n: 'Farm milk 1 L',            p:  68, q: 1 },
-];
+import ReorderButton from './ReorderButton';
 
 function fmt(s) {
   if (!s) return '';
   try { const d = new Date(s); return Number.isNaN(d.getTime()) ? s : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); }
   catch { return s; }
+}
+
+// Derive a customer-facing timeline from the real order status. The backend
+// has no per-step timestamps, so steps render done/active based on progress.
+const STEP_DEFS = [
+  { k: 'placed',    l: 'Order placed' },
+  { k: 'confirmed', l: 'Confirmed' },
+  { k: 'on_way',    l: 'Out for delivery' },
+  { k: 'delivered', l: 'Delivered' },
+];
+const STATUS_PROGRESS = {
+  stock_check: 0, awaiting_payment: 0, confirmed: 1,
+  partially_delivered: 2, delivered: 3,
+};
+
+function buildSteps(order) {
+  if (!order || ['cancelled', 'failed'].includes(order.status)) return [];
+  let progress = STATUS_PROGRESS[order.status] ?? 0;
+  const subStatuses = (order.subOrders || []).map((so) => so.status);
+  if (subStatuses.some((s) => s === 'picked' || s === 'rider_assigned')) progress = Math.max(progress, 2);
+  if (order.status === 'delivered') progress = 3;
+  return STEP_DEFS.map((d, i) => ({
+    ...d,
+    done: i < progress || progress === 3,
+    active: i === progress && progress < 3,
+    d: i === 0 ? fmt(order.createdAt) : '',
+  }));
 }
 
 export default async function OrderDetailPage({ params }) {
@@ -31,28 +45,53 @@ export default async function OrderDetailPage({ params }) {
   let order = null;
   try { order = await getOrder(id); } catch {}
 
-  const items = (order?.items?.length ? order.items.map((it) => ({
-    em: it.em || '🛒',
-    n: it.name || it.productName || 'Item',
-    p: it.price ?? it.sellingPrice ?? 0,
-    q: it.qty ?? it.quantity ?? 1,
-    coverImage: it.coverImage,
-    images: it.images,
-    category: it.category,
-  })) : FALLBACK_ITEMS);
+  // Honest not-found state — no fabricated order.
+  if (!order) {
+    return (
+      <Shell>
+        <main className="max-w-[1100px] mx-auto px-4 sm:px-8 py-16">
+          <Link href="/orders" className="text-[13px] text-ink-3 hover:text-primary">← All orders</Link>
+          <div className="mt-6 bg-white border border-line rounded-[24px] p-12 text-center">
+            <Package size={40} className="text-ink-4 mx-auto mb-3" strokeWidth={1.5} />
+            <h1 className="font-serif font-semibold text-[24px] tracking-tight">Order not found</h1>
+            <p className="text-ink-3 mt-2">We couldn&apos;t find this order, or it isn&apos;t on your account.</p>
+            <Link href="/orders" className="inline-block mt-5 text-primary font-bold">View all orders →</Link>
+          </div>
+        </main>
+      </Shell>
+    );
+  }
 
-  const subtotal = items.reduce((n, i) => n + i.p * i.q, 0);
-  const total    = order?.total ?? subtotal;
-  const placed   = fmt(order?.createdAt) || '—';
-  const rider    = order?.rider || null;
-  const address  = order?.address || null;
-  const steps    = order?.timeline?.length ? order.timeline : (order ? [] : FALLBACK_STEPS);
+  const items = (order.items || []).map((it) => ({
+    productId: (typeof it.productId === 'object' ? it.productId?._id : it.productId) || null,
+    n: it.name || it.productId?.name || 'Item',
+    p: it.sellingPrice ?? it.price ?? 0,
+    q: it.quantity ?? it.qty ?? 1,
+    coverImage: it.coverImage || it.productId?.image || null,
+    category: it.category,
+  }));
+  // Shape the items for the reorder button (cart payload keys).
+  const reorderItems = items
+    .filter((i) => i.productId)
+    .map((i) => ({ productId: i.productId, name: i.n, price: i.p, qty: i.q, coverImage: i.coverImage, category: i.category }));
+
+  const subtotal  = items.reduce((n, i) => n + i.p * i.q, 0);
+  const total     = order.totalAmount ?? order.total ?? subtotal;
+  const delivery  = Math.max(0, total - subtotal);
+  const placed    = fmt(order.createdAt) || '—';
+  const cancelled = ['cancelled', 'failed'].includes(order.status);
+
+  // Rider comes off whichever sub-order has one assigned (populated name/phone).
+  const riderDoc = (order.subOrders || []).map((so) => so.riderId).find(Boolean);
+  const rider    = riderDoc ? { name: riderDoc.name, phone: riderDoc.phone } : null;
+  const address  = order.deliveryAddress || null;
+  const steps    = buildSteps(order);
 
   return (
     <Shell>
       <main className="max-w-[1100px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
         <Link href="/orders" className="text-[13px] text-ink-3 hover:text-primary">← All orders</Link>
-        <h1 className="font-serif font-semibold text-[36px] tracking-tight mt-3">Order {order?._id || id}</h1>
+        <h1 className="font-serif font-semibold text-[36px] tracking-tight mt-3">Order {order._id || id}</h1>
         <p className="text-ink-3 mt-1">Placed {placed}</p>
 
         <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 mt-8">
@@ -60,8 +99,16 @@ export default async function OrderDetailPage({ params }) {
             <div className="bg-white border border-line rounded-[24px] p-6">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="font-serif font-semibold text-[22px]">Live status</h2>
-                <Link href={`/track/${order?._id || id}`} className="text-[13px] font-bold text-primary inline-flex items-center gap-1.5"><Truck size={14} /> Track live</Link>
+                {!cancelled && (
+                  <Link href={`/track/${order._id || id}`} className="text-[13px] font-bold text-primary inline-flex items-center gap-1.5"><Truck size={14} /> Track live</Link>
+                )}
               </div>
+              {cancelled && (
+                <div className="bg-[#FFEBE6] text-accent rounded-[14px] px-4 py-3 text-[13.5px] font-semibold">
+                  This order was {order.status === 'failed' ? 'not completed' : 'cancelled'}.
+                  {order.cancelReason ? ` (${String(order.cancelReason).replace(/_/g, ' ')})` : ''}
+                </div>
+              )}
               <ol className="space-y-4">
                 {steps.map((s, i) => (
                   <li key={s.k || i} className="flex items-start gap-3.5">
@@ -115,7 +162,7 @@ export default async function OrderDetailPage({ params }) {
               <h3 className="font-serif font-semibold text-[18px] mb-3 flex items-center gap-2"><Receipt size={16} /> Bill</h3>
               <div className="space-y-2 text-[14px]">
                 <Row k="Subtotal" v={`₹${subtotal}`} />
-                <Row k="Delivery" v={<span className="text-primary font-bold">FREE</span>} />
+                <Row k="Delivery" v={delivery === 0 ? <span className="text-primary font-bold">FREE</span> : `₹${delivery}`} />
                 <div className="border-t border-line pt-3 flex justify-between"><span className="font-bold">Total</span><span className="font-serif font-bold text-[22px]">₹{total}</span></div>
               </div>
             </div>
@@ -123,13 +170,14 @@ export default async function OrderDetailPage({ params }) {
             {address && (
               <div className="bg-white border border-line rounded-[24px] p-6">
                 <h3 className="font-serif font-semibold text-[18px] mb-3 flex items-center gap-2"><MapPin size={16} /> Delivering to</h3>
-                <p className="text-[13.5px] text-ink-2">{address.line1}</p>
-                <p className="text-[12.5px] text-ink-3">{[address.city, address.pin].filter(Boolean).join(' — ')}</p>
+                {address.label && <p className="font-bold text-[13.5px] text-ink">{address.label}</p>}
+                <p className="text-[12.5px] text-ink-3 mt-0.5">{address.fullAddress}</p>
               </div>
             )}
 
             <div className="bg-white border border-line rounded-[24px] p-6 space-y-2.5">
               <h3 className="font-serif font-semibold text-[18px] mb-1 flex items-center gap-2"><Package size={16} /> Actions</h3>
+              {reorderItems.length > 0 && <ReorderButton items={reorderItems} />}
               <Link href={`/orders/${id}/rate`} className="w-full h-11 rounded-xl bg-tint text-primary font-extrabold text-[13px] grid place-items-center inline-flex items-center justify-center gap-2"><Star size={14} /> Rate this order</Link>
               <Link href="/help-support/new" className="w-full h-11 rounded-xl border border-line bg-white font-bold text-[13px] grid place-items-center">Open a support ticket</Link>
               {order?.status && !['delivered', 'cancelled'].includes(order.status) && (

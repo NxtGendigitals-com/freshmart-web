@@ -7,11 +7,6 @@ import { ArrowLeft, Check, Star, Truck } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { api } from '@/lib/api';
 
-const ITEMS = [
-  { id: 'i1', em: '🥭', name: 'Alphonso mango (12 pcs)' },
-  { id: 'i2', em: '🥬', name: 'Baby spinach 200 g' },
-  { id: 'i3', em: '🥛', name: 'Farm milk 1 L' },
-];
 const QUICK_TAGS = [
   'Came on time', 'Picked fresh', 'Well packed', 'Polite rider', 'Cold-chain intact', 'Will reorder',
 ];
@@ -20,7 +15,6 @@ export default function RateOrderPage({ params }) {
   const { id } = use(params);
   const router = useRouter();
   const [overall, setOverall] = useState(0);
-  const [perItem, setPerItem] = useState(Object.fromEntries(ITEMS.map((i) => [i.id, 0])));
   const [tags, setTags] = useState([]);
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,13 +22,22 @@ export default function RateOrderPage({ params }) {
   const [err, setErr] = useState('');
 
   function toggleTag(t) { setTags((curr) => curr.includes(t) ? curr.filter((x) => x !== t) : [...curr, t]); }
-  function rateItem(itemId, stars) { setPerItem((p) => ({ ...p, [itemId]: stars })); }
 
   async function submit() {
     if (overall === 0) { setErr('Pick an overall rating first'); return; }
     setBusy(true); setErr('');
     try {
-      await api.post(`/api/orders/${id}/rate`, { rating: overall, perItem, tags, comment });
+      // Backend schema: { product?: 1-5, rider?: 1-5, comment? }. Map the overall
+      // score to `product` and fold the chosen tags into the comment so they're
+      // not lost (backend has no tags/per-item fields).
+      const fullComment = [
+        tags.length ? `Highlights: ${tags.join(', ')}` : '',
+        comment.trim(),
+      ].filter(Boolean).join('\n').slice(0, 500);
+      await api.post(`/api/orders/${id}/rate`, {
+        product: overall,
+        ...(fullComment ? { comment: fullComment } : {}),
+      });
       setDone(true);
       setTimeout(() => router.push(`/orders/${id}`), 1200);
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
@@ -72,20 +75,6 @@ export default function RateOrderPage({ params }) {
           <div className="flex flex-wrap gap-2">
             {QUICK_TAGS.map((t) => (
               <button key={t} onClick={() => toggleTag(t)} className={`h-9 px-3.5 rounded-full text-[12.5px] font-bold border ${tags.includes(t) ? 'bg-primary text-white! border-primary' : 'bg-white text-ink-2 border-line hover:bg-line-2'}`}>{t}</button>
-            ))}
-          </div>
-        </div>
-
-        {/* Per item */}
-        <div className="bg-white border border-line rounded-[24px] p-6 mt-5">
-          <div className="text-[11.5px] font-extrabold tracking-widest uppercase text-ink-3 mb-3">Rate each item</div>
-          <div className="divide-y divide-line">
-            {ITEMS.map((i) => (
-              <div key={i.id} className="py-3.5 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-cream bg-hatch grid place-items-center text-2xl">{i.em}</div>
-                <div className="flex-1 font-bold text-[14.5px]">{i.name}</div>
-                <Stars value={perItem[i.id]} onChange={(v) => rateItem(i.id, v)} size={20} />
-              </div>
             ))}
           </div>
         </div>

@@ -15,7 +15,7 @@ export default function NavBar() {
   const address      = useAppSelector((s) => s.location.address);
   const user         = useAppSelector((s) => s.auth.user);
 
-  const locLabel = address?.label || address?.line1 || 'Sector 18, Noida';
+  const locLabel = address?.label || address?.line1 || 'Select your location';
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Lock scroll when the mobile drawer is open

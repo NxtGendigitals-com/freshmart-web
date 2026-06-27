@@ -36,12 +36,7 @@ export default function LoginPage() {
     if (!phone) return setError('Enter a mobile number');
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/dev/send-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
-      });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.message || 'Failed to send OTP'); }
+      await apiSendOtp(phone);
       setOtpSent(true);
     } catch (e) { setError(e.message); } finally { setLoading(false); }
   }
@@ -61,15 +56,7 @@ export default function LoginPage() {
     if (!phone) return setError('Enter a mobile number');
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/dev/send-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || 'Failed to send OTP');
-      }
+      await apiSendOtp(phone);
       setOtpSent(true);
     } catch (e) { setError(e.message); } finally { setLoading(false); }
   }

@@ -7,19 +7,14 @@ import { hydrate as hydrateAuth }     from './slices/authSlice';
 import { hydrate as hydrateCart }     from './slices/cartSlice';
 import { hydrate as hydrateLocation } from './slices/locationSlice';
 import { hydrate as hydrateWishlist, applySocketToggle as applyWishlistToggle } from './slices/wishlistSlice';
+import { hydrate as hydrateLanguage } from './slices/languageSlice';
 import { setItems as setCartItems }   from './slices/cartSlice';
 import { ensurePushTokenRegistered } from '@/lib/pushToken';
-import { getSocket } from '@/lib/socket';
-import { setLocation } from './slices/locationSlice';
+import { getSocket, syncSocketAuth } from '@/lib/socket';
+import { setLocation, bumpProductRefresh } from './slices/locationSlice';
 import { checkServiceability } from '@/lib/users';
 import { api, API_BASE } from '@/lib/api';
-
-function haversineKm(lat1, lng1, lat2, lng2) {
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+import { AvailabilityProvider } from '@/lib/availabilityContext';
 
 function Hydrator() {
   const dispatch   = useDispatch();
@@ -33,8 +28,24 @@ function Hydrator() {
     dispatch(hydrateCart());
     dispatch(hydrateLocation());
     dispatch(hydrateWishlist());
+    dispatch(hydrateLanguage());
   }, [dispatch]);
   useEffect(() => { if (token) ensurePushTokenRegistered(); }, [token]);
+
+  // (Re)connect the realtime socket whenever auth changes. The backend requires
+  // a valid JWT, so the socket must connect *after* login (and reconnect on
+  // token refresh) for live vendor on/offline → product updates to arrive.
+  useEffect(() => { syncSocketAuth(); }, [token]);
+
+  // Fallback for logged-out visitors: the socket can't authenticate without a
+  // JWT, so they'd never get `vendor:availability`. Poll on a light interval so
+  // products still appear/disappear as vendors go on/offline. Logged-in users
+  // get instant socket updates, so the poll is disabled for them.
+  useEffect(() => {
+    if (token) return;
+    const t = setInterval(() => dispatch(bumpProductRefresh()), 15000);
+    return () => clearInterval(t);
+  }, [token, dispatch]);
 
   // Fetch cart from backend on login — backend is the source of truth for cross-device sync
   useEffect(() => {
@@ -69,17 +80,17 @@ function Hydrator() {
     return () => { socket.off('wishlist:toggled', handler); };
   }, [token, dispatch]);
 
-  // Re-check serviceability when a nearby vendor goes online/offline.
+  // React to a vendor going online/offline in real time.
   // Backend emits 'vendor:availability' to the 'serviceability:broadcast' room.
+  // Like the mobile app, every event bumps `productRefreshKey` so the
+  // AvailabilityProvider re-fetches and products appear/disappear live. We also
+  // refresh the serviceability flag when we know the user's coords. Not gated on
+  // login — browsing (and its product refresh) works for anonymous visitors.
   useEffect(() => {
-    if (!token) return;
     const socket = getSocket();
-    const handler = async (data) => {
+    const handler = async () => {
+      dispatch(bumpProductRefresh());
       if (!coords) return;
-      const vendorLng = data.location?.coordinates?.[0];
-      const vendorLat = data.location?.coordinates?.[1];
-      if (vendorLat == null || vendorLng == null) return;
-      if (haversineKm(coords.lat, coords.lng, vendorLat, vendorLng) > 15) return;
       try {
         const res = await checkServiceability(coords.lat, coords.lng);
         dispatch(setLocation({ serviceable: res?.serviceable ?? true }));
@@ -87,7 +98,7 @@ function Hydrator() {
     };
     socket.on('vendor:availability', handler);
     return () => { socket.off('vendor:availability', handler); };
-  }, [token, coords, dispatch]);
+  }, [coords, dispatch]);
 
   return null;
 }
@@ -96,7 +107,9 @@ export default function Providers({ children }) {
   return (
     <Provider store={store}>
       <Hydrator />
-      {children}
+      <AvailabilityProvider>
+        {children}
+      </AvailabilityProvider>
     </Provider>
   );
 }

@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bell, ChevronRight, Gift, Heart, HelpCircle,
-  LogOut, MapPin, Package, Shield, Pencil, Copy, Check,
+  LogOut, MapPin, Package, Shield, Pencil, Copy, Check, Globe,
 } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchMe, logoutThunk } from '@/redux/slices/authSlice';
+import { selectLang, setLang } from '@/redux/slices/languageSlice';
+import { updateMe } from '@/lib/users';
 import { api } from '@/lib/api';
 
 const SECTIONS = [
@@ -43,6 +45,14 @@ export default function ProfilePage() {
 
   const fetchedUser = useAppSelector((s) => s.auth.user);
   const accessToken = useAppSelector((s) => s.auth.accessToken);
+  const lang        = useAppSelector(selectLang);
+
+  function chooseLang(next) {
+    if (next === lang) return;
+    dispatch(setLang(next));
+    // Best-effort persist to the customer profile (ignored if logged out).
+    if (accessToken) updateMe({ language: next }).catch(() => {});
+  }
 
   const [orderCount,   setOrderCount]   = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -229,6 +239,31 @@ export default function ProfilePage() {
                   </div>
                 </div>
               ))}
+
+              {/* Preferences — language */}
+              <div>
+                <p className="text-[10.5px] font-extrabold tracking-[0.16em] uppercase text-ink-3 mb-2.5 px-1">Preferences</p>
+                <div className="bg-white rounded-[22px] overflow-hidden p-5 flex items-center gap-4" style={{ border: '1px solid var(--color-line)' }}>
+                  <span className="w-10 h-10 rounded-[11px] grid place-items-center shrink-0" style={{ backgroundColor: '#E8F5E9' }}>
+                    <Globe size={18} strokeWidth={1.8} color="#1B5E20" />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-[14.5px] text-ink">Language</p>
+                    <p className="text-[12.5px] text-ink-3 mt-0.5">Show product names in Hindi where available</p>
+                  </div>
+                  <div className="flex bg-[#F5F6F2] rounded-xl p-1 gap-1 shrink-0">
+                    {[['en', 'EN'], ['hi', 'हिं']].map(([code, label]) => (
+                      <button
+                        key={code}
+                        onClick={() => chooseLang(code)}
+                        className={`h-9 px-3.5 rounded-[9px] font-bold text-[13px] transition-all ${lang === code ? 'bg-white text-primary shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_var(--color-line)]' : 'text-ink-3'}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
 
           </div>
