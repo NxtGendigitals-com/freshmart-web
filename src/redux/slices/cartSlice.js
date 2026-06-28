@@ -17,10 +17,17 @@ const cartSlice = createSlice({
   initialState: { items: [], hydrated: false },
   reducers: {
     hydrate(state) { state.items = load(); state.hydrated = true; },
+    // Weight-aware add (mirrors the mobile app): each product sits in the cart
+    // once with a chosen `weight` { label, multiplier }. Re-adding updates the
+    // chosen weight rather than stacking integer quantities.
     addItem(state, { payload }) {
       const existing = state.items.find((i) => i.productId === payload.productId);
-      if (existing) existing.qty += payload.qty || 1;
-      else state.items.push({ qty: 1, ...payload });
+      if (existing) {
+        Object.assign(existing, payload);
+        if (!existing.qty) existing.qty = 1;
+      } else {
+        state.items.push({ qty: 1, ...payload });
+      }
       persist(state.items);
     },
     updateQty(state, { payload }) {
@@ -40,7 +47,11 @@ const cartSlice = createSlice({
 });
 
 export const { hydrate, addItem, updateQty, removeItem, clearCart, setItems } = cartSlice.actions;
+// A line's effective quantity is its weight multiplier (kg); falls back to the
+// legacy integer `qty` for any pre-existing cart entries without a weight.
+export const lineQty = (i) => i.weight?.multiplier ?? i.qty ?? 1;
+
 export const selectCartItems    = (s) => s.cart.items;
-export const selectCartCount    = (s) => s.cart.items.reduce((n, i) => n + i.qty, 0);
-export const selectCartSubtotal = (s) => s.cart.items.reduce((n, i) => n + i.qty * (i.price || 0), 0);
+export const selectCartCount    = (s) => s.cart.items.length;
+export const selectCartSubtotal = (s) => Math.round(s.cart.items.reduce((n, i) => n + lineQty(i) * (i.price || 0), 0));
 export default cartSlice.reducer;

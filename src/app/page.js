@@ -61,9 +61,9 @@ export default async function HomePage() {
 
       {/* ============ HERO ============ */}
       <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 pt-4 sm:pt-5 pb-6 sm:pb-8 bg-bg">
-        <div className="relative grid lg:grid-cols-[1.25fr_1fr] gap-4 sm:gap-5">
+        <div className="relative grid lg:grid-cols-[1.1fr_1fr] gap-4 sm:gap-5 lg:items-center">
           {/* LEFT — copy + search */}
-          <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-primary-d bg-hero-gradient text-white min-h-[420px] lg:h-[calc(100vh-180px)] lg:min-h-[480px] lg:max-h-[620px] flex flex-col">
+          <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-primary-d bg-hero-gradient text-white min-h-[420px] flex flex-col">
             <div className="absolute top-6 right-6 w-44 h-44 rounded-full bg-accent-warm/15 blur-3xl" />
             <div className="absolute bottom-0 left-0 w-56 h-56 rounded-full bg-primary-l/20 blur-3xl" />
 
@@ -117,8 +117,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* RIGHT — hero banner carousel */}
-          <div className="relative rounded-[24px] sm:rounded-[28px] overflow-hidden min-h-[260px] sm:min-h-[320px] lg:h-[calc(100vh-180px)] lg:min-h-[480px] lg:max-h-[620px]">
+          {/* RIGHT — hero banner carousel (box matches the 3:2 artwork → no crop) */}
+          <div className="relative rounded-[24px] sm:rounded-[28px] overflow-hidden aspect-[96/62]">
             <HeroBannerCarousel banners={heroBanners} />
           </div>
         </div>

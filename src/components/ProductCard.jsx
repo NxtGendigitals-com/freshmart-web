@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Heart, Minus, Plus, Star, Timer } from 'lucide-react';
+import { Check, Heart, Plus, Star, Timer } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { addItem, updateQty, selectCartItems } from '@/redux/slices/cartSlice';
+import { addItem, removeItem, selectCartItems } from '@/redux/slices/cartSlice';
 import { toggle, isWishlisted } from '@/redux/slices/wishlistSlice';
 import { selectLang } from '@/redux/slices/languageSlice';
 import { productImageFor } from '@/lib/categoryAssets';
 import SmartImage from '@/components/SmartImage';
+import WeightSheet from '@/components/WeightSheet';
 
 const BADGE_STYLES = {
   green: 'bg-primary text-white!',
@@ -27,6 +28,14 @@ export default function ProductCard({ product }) {
   const cartItems = useAppSelector(selectCartItems);
   const inCart = cartItems.find((i) => i.productId === id);
   const discount = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  function addWithWeight(weight) {
+    dispatch(addItem({
+      productId: id, name, price, unit: product.unit,
+      coverImage: product.coverImage, category: product.category, weight,
+    }));
+  }
   const img = productImageFor(product);
   const [imgErr, setImgErr] = useState(false);
   const hasImage = img.isReal && !imgErr;
@@ -106,20 +115,31 @@ export default function ProductCard({ product }) {
         </div>
 
         {inCart ? (
-          <div className="flex items-center bg-primary text-white! rounded-[10px] h-9" style={{ boxShadow: 'inset 0 -2px 0 var(--color-primary-d)' }}>
-            <button onClick={() => dispatch(updateQty({ productId: id, qty: inCart.qty - 1 }))} className="w-8 h-9 grid place-items-center hover:bg-white/10 rounded-l-[10px]"><Minus size={14} strokeWidth={2.6} /></button>
-            <span className="px-1 font-extrabold text-[13px] min-w-[20px] text-center">{inCart.qty}</span>
-            <button onClick={() => dispatch(updateQty({ productId: id, qty: inCart.qty + 1 }))} className="w-8 h-9 grid place-items-center hover:bg-white/10 rounded-r-[10px]"><Plus size={14} strokeWidth={2.6} /></button>
-          </div>
+          <button
+            onClick={() => setSheetOpen(true)}
+            className="h-9 px-3 rounded-[10px] bg-primary text-white! font-extrabold text-[12.5px] tracking-wide inline-flex items-center gap-1.5"
+            style={{ boxShadow: 'inset 0 -2px 0 var(--color-primary-d)' }}
+          >
+            <Check size={13} strokeWidth={3} /> {inCart.weight?.label ?? 'In cart'}
+          </button>
         ) : (
           <button
-            onClick={() => dispatch(addItem({ productId: id, name, price, coverImage: product.coverImage, category: product.category }))}
+            onClick={() => setSheetOpen(true)}
             className="h-9 px-4 rounded-[10px] bg-tint text-primary border border-tint-2 font-extrabold text-[12.5px] tracking-wide inline-flex items-center gap-1.5 hover:bg-primary hover:text-white hover:border-primary transition-colors"
           >
             <Plus size={14} strokeWidth={3} /> Add
           </button>
         )}
       </div>
+
+      {sheetOpen && (
+        <WeightSheet
+          product={{ name: displayName, price, unit: product.unit, coverImage: product.coverImage, category: product.category }}
+          existing={inCart?.weight}
+          onClose={() => setSheetOpen(false)}
+          onAdd={addWithWeight}
+        />
+      )}
     </article>
   );
 }

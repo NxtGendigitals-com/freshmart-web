@@ -107,7 +107,7 @@ export default function ProductPage({ params }) {
 
       <main className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-6 sm:py-8">
         {/* ============ TOP — gallery + summary ============ */}
-        <section className="grid lg:grid-cols-[1.1fr_1fr] gap-6 lg:gap-12 mb-10 sm:mb-14">
+        <section className="grid lg:grid-cols-[1.1fr_1fr] gap-6 lg:gap-12 mb-10 sm:mb-14 [&>*]:min-w-0">
 
           {/* ░░ GALLERY — thumbs left (vertical desktop, horizontal mobile), main right ░░ */}
           <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4">
@@ -271,7 +271,7 @@ export default function ProductPage({ params }) {
               </div>
               <button
                 onClick={add}
-                className={`flex-1 h-[54px] sm:h-[58px] rounded-[14px] font-extrabold text-[13.5px] sm:text-[14.5px] tracking-wide flex items-center justify-center gap-2 transition-all ${added ? 'bg-primary-d text-white!' : 'bg-primary text-white! hover:bg-primary-l'}`}
+                className={`flex-1 min-w-0 h-[54px] sm:h-[58px] rounded-[14px] font-extrabold text-[13.5px] sm:text-[14.5px] tracking-wide flex items-center justify-center gap-2 whitespace-nowrap transition-all ${added ? 'bg-primary-d text-white!' : 'bg-primary text-white! hover:bg-primary-l'}`}
                 style={{ boxShadow: 'inset 0 -3px 0 var(--color-primary-d)' }}
               >
                 {added ? <><Check size={18} strokeWidth={2.8} /> Added</> : <><ShoppingCart size={16} strokeWidth={2.4} /> Add to cart · ₹{totalPrice}</>}

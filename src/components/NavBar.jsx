@@ -40,21 +40,21 @@ export default function NavBar() {
   return (
     <header className="bg-white border-b border-line sticky top-0 z-40 backdrop-blur-sm bg-white/95">
       {/* ============ DESKTOP / TABLET ============ */}
-      <div className="hidden md:grid w-full h-[78px] px-6 lg:px-12 xl:px-16 grid-cols-[auto_auto_1fr_auto] gap-6 items-center">
+      <div className="hidden lg:grid w-full h-[78px] px-6 lg:px-12 xl:px-16 grid-cols-[auto_auto_1fr_auto] gap-4 xl:gap-6 items-center">
         <Logo />
 
         <button
           onClick={() => router.push('/select-location')}
-          className="flex items-center gap-2.5 px-3.5 py-2.5 border border-line rounded-xl bg-white hover:border-[#d8dcd9] min-w-[240px] text-left"
+          className="flex items-center gap-2.5 px-3.5 py-2.5 border border-line rounded-xl bg-white hover:border-[#d8dcd9] min-w-[180px] xl:min-w-[240px] max-w-[280px] text-left"
         >
           <span className="w-6 h-6 rounded-full bg-tint text-primary grid place-items-center shrink-0">
             <MapPin size={13} strokeWidth={2.4} />
           </span>
-          <div className="flex flex-col leading-none">
+          <div className="flex flex-col leading-none min-w-0">
             <span className="text-[10.5px] font-bold tracking-widest uppercase text-ink-3">Deliver to</span>
-            <span className="text-[14px] font-semibold mt-0.5 flex items-center gap-1.5 text-ink">
-              {locLabel}
-              <span className="text-[10.5px] font-extrabold bg-primary text-white! px-1.5 py-px rounded">10 MIN</span>
+            <span className="text-[14px] font-semibold mt-0.5 flex items-center gap-1.5 text-ink min-w-0">
+              <span className="truncate">{locLabel}</span>
+              <span className="text-[10.5px] font-extrabold bg-primary text-white! px-1.5 py-px rounded shrink-0">10 MIN</span>
             </span>
           </div>
           <ChevronDown size={14} strokeWidth={2.5} className="ml-auto text-ink-4" />
@@ -66,13 +66,13 @@ export default function NavBar() {
             const q = e.currentTarget.q.value.trim();
             router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
           }}
-          className="flex items-center gap-3 bg-[#F5F6F2] border-[1.5px] border-transparent rounded-[14px] px-4 h-[50px] hover:bg-white hover:border-primary focus-within:bg-white focus-within:border-primary transition-all w-full"
+          className="flex items-center gap-3 bg-[#F5F6F2] border-[1.5px] border-transparent rounded-[14px] px-4 h-[50px] hover:bg-white hover:border-primary focus-within:bg-white focus-within:border-primary transition-all w-full min-w-0"
         >
           <Search size={18} className="text-ink-3 shrink-0" />
           <input
             name="q"
             placeholder="Search 'alphonso mango', 'paneer', 'atta'…"
-            className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-ink-3"
+            className="flex-1 min-w-0 bg-transparent outline-none text-[15px] placeholder:text-ink-3"
           />
           <span className="text-[11px] text-ink-3 border border-line rounded-md px-1.5 py-0.5 font-mono hidden sm:inline select-none">{'⌘K'}</span>
         </form>
@@ -100,7 +100,7 @@ export default function NavBar() {
       </div>
 
       {/* ============ MOBILE ============ */}
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <div className="flex items-center gap-3 px-4 h-[56px]">
           <button onClick={() => setMenuOpen(true)} aria-label="Menu" className="w-10 h-10 rounded-xl grid place-items-center hover:bg-line-2">
             <Menu size={22} />
@@ -145,8 +145,8 @@ export default function NavBar() {
       {/* ============ MOBILE DRAWER ============ */}
       {menuOpen && (
         <>
-          <div className="md:hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
-          <aside className="md:hidden fixed inset-y-0 left-0 z-50 w-[86%] max-w-[360px] bg-white shadow-2xl overflow-y-auto">
+          <div className="lg:hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+          <aside className="lg:hidden fixed inset-y-0 left-0 z-50 w-[86%] max-w-[360px] bg-white shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-line">
               <Logo size="sm" />
               <button onClick={() => setMenuOpen(false)} className="w-10 h-10 rounded-xl grid place-items-center hover:bg-line-2"><X size={20} /></button>

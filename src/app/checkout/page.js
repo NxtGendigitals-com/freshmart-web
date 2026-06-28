@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Home, MapPin, Wallet } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { clearCart, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
+import { clearCart, lineQty, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
 import { setActiveAddressId } from '@/redux/slices/locationSlice';
 import { getAddresses } from '@/lib/users';
 import { API_BASE } from '@/lib/api';
@@ -76,7 +76,12 @@ export default function CheckoutPage() {
     try {
       // Backend contract: items use `quantity`, and a full deliveryAddress
       // object with coordinates is required (it never resolves an addressId).
-      const cartItems = items.map((i) => ({ productId: i.productId, quantity: i.qty }));
+      // `quantity` is the chosen weight in kg (the weight multiplier), exactly
+      // like the mobile app — NOT the integer line count. Sending `1` for a
+      // 250 g pick made the backend ask vendors for 1 kg of stock, so no vendor
+      // could cover the order ("no vendor available"). `lineQty` resolves to
+      // `weight.multiplier`, falling back to the legacy integer qty.
+      const cartItems = items.map((i) => ({ productId: i.productId, quantity: lineQty(i) }));
       const deliveryAddress = {
         lat: activeAddr.lat,
         lng: activeAddr.lng,

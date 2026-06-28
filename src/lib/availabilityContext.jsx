@@ -65,10 +65,20 @@ export function AvailabilityProvider({ children }) {
 
       // Cart cleanup: drop items whose product is no longer available
       // (vendor went offline / out of range). Only ever prunes — never adds.
-      const availableIds = new Set(products.map((p) => String(p.id)));
-      const current = cartRef.current || [];
-      const kept = current.filter((it) => availableIds.has(String(it.productId)));
-      if (kept.length !== current.length) dispatch(setCartItems(kept));
+      //
+      // Guard: an empty catalog means "no vendor online / availability unknown"
+      // (e.g. the location-aware fetch returned nothing), NOT "every cart item
+      // is gone". Pruning against an empty list would silently wipe the whole
+      // cart — and persist that empty cart to localStorage — the moment no
+      // vendors are online, which is exactly what was happening on the
+      // checkout→login redirect. So only validate when we actually have a
+      // populated catalog to check against.
+      if (products.length > 0) {
+        const availableIds = new Set(products.map((p) => String(p.id)));
+        const current = cartRef.current || [];
+        const kept = current.filter((it) => availableIds.has(String(it.productId)));
+        if (kept.length !== current.length) dispatch(setCartItems(kept));
+      }
     })();
 
     return () => { cancelled = true; };
