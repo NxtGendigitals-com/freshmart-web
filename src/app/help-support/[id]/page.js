@@ -89,7 +89,7 @@ export default function TicketDetailPage({ params }) {
                   {me ? 'Y' : <Shield size={16} />}
                 </span>
                 <div className={`max-w-[80%] ${me ? 'text-right' : ''}`}>
-                  <div className="text-[11.5px] text-ink-3 mb-1"><b className="text-ink-2">{me ? 'You' : 'FreshMart Support'}</b> · {fmt(m.createdAt)}</div>
+                  <div className="text-[11.5px] text-ink-3 mb-1"><b className="text-ink-2">{me ? 'You' : 'ZipBasket Support'}</b> · {fmt(m.createdAt)}</div>
                   <div className={`text-[14px] leading-[1.5] inline-block px-4 py-3 rounded-2xl ${me ? 'bg-primary text-white! rounded-tr-md' : 'bg-line-2 text-ink rounded-tl-md'}`}>
                     {m.text}
                   </div>
@@ -104,7 +104,7 @@ export default function TicketDetailPage({ params }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={1}
-            placeholder="Reply to FreshMart support…"
+            placeholder="Reply to ZipBasket support…"
             className="flex-1 resize-none outline-none bg-transparent text-[14.5px] py-2 px-2 min-h-[44px] max-h-[160px]"
           />
           <button onClick={reply} disabled={busy || !text.trim()} className="btn-shadow h-11 px-4 rounded-xl bg-primary text-white! font-extrabold inline-flex items-center gap-2 disabled:opacity-60">

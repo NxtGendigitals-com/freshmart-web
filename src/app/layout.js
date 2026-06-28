@@ -26,7 +26,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: 'FreshMart — Picked today, at your door in 10 minutes',
+  title: 'ZipBasket — Picked today, at your door in 10 minutes',
   description:
     'Fruits, vegetables and pantry staples sourced from nearby farms — never a day older than today.',
 };

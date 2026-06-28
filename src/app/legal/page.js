@@ -4,14 +4,14 @@ export default function LegalPage() {
   return (
     <Shell>
       <main className="max-w-[880px] mx-auto px-4 sm:px-8 py-6 sm:py-8 sm:py-12">
-        <span className="text-[11.5px] font-extrabold tracking-widest uppercase text-primary inline-flex items-center gap-2 before:content-[''] before:w-4 before:h-[1.5px] before:bg-primary">FreshMart</span>
+        <span className="text-[11.5px] font-extrabold tracking-widest uppercase text-primary inline-flex items-center gap-2 before:content-[''] before:w-4 before:h-[1.5px] before:bg-primary">ZipBasket</span>
         <h1 className="font-serif font-semibold text-[42px] tracking-tight leading-tight mt-2">Terms &amp; Privacy</h1>
         <p className="text-ink-3 mt-2">Last updated May 2026 · v1.4 · App version 1.0.0</p>
 
         <article className="prose prose-lg max-w-none mt-10 space-y-10">
           <section>
             <h2 className="font-serif font-semibold text-[28px] tracking-tight">1. Terms of Service</h2>
-            <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-3">FreshMart is operated by FreshMart Foods Pvt. Ltd. By creating an account or placing an order you agree to be bound by these terms. We may update them with reasonable notice via in-app banners or email.</p>
+            <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-3">ZipBasket is operated by ZipBasket Foods Pvt. Ltd. By creating an account or placing an order you agree to be bound by these terms. We may update them with reasonable notice via in-app banners or email.</p>
             <ul className="list-disc pl-5 mt-4 space-y-2 text-[14.5px] text-ink-2 leading-[1.7]">
               <li>Delivery times are estimates; weather and demand may extend them.</li>
               <li>Orders may be cancelled free within 60 seconds of placement.</li>
@@ -37,7 +37,7 @@ export default function LegalPage() {
 
           <section>
             <h2 className="font-serif font-semibold text-[28px] tracking-tight">4. Contact</h2>
-            <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-3">FreshMart Foods Pvt. Ltd. · Sector 18, Noida · <a href="mailto:hello@freshmart.in" className="text-primary font-bold">hello@freshmart.in</a></p>
+            <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-3">ZipBasket Foods Pvt. Ltd. · Sector 18, Noida · <a href="mailto:hello@zipbasket.in" className="text-primary font-bold">hello@zipbasket.in</a></p>
           </section>
         </article>
       </main>

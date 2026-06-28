@@ -50,7 +50,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-wrap gap-3 justify-between text-[12px] opacity-60">
-          <span>© 2026 FreshMart Foods Pvt. Ltd.</span>
+          <span>© 2026 ZipBasket Foods Pvt. Ltd.</span>
           <span>FSSAI lic. 10020043000123 · Made in Bangalore</span>
           <span>Privacy · Terms · Cookies</span>
         </div>

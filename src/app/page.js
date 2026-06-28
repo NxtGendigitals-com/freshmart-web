@@ -197,7 +197,7 @@ export default async function HomePage() {
       {/* ============ TRUST GRID — why us ============ */}
       <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 py-10 sm:py-14 bg-white border-y border-line">
         <SectionHead
-          eyebrow="Why FreshMart"
+          eyebrow="Why ZipBasket"
           title={<>The only three things that <em className="italic text-primary">matter</em></>}
           sub="Speed, freshness, trust — and we keep score so you don't have to."
         />
@@ -278,7 +278,7 @@ export default async function HomePage() {
             <div className="relative">
               <span className="text-[10.5px] font-extrabold tracking-[0.22em] uppercase text-accent-warm inline-flex items-center gap-2.5">
                 <span className="w-7 h-px bg-accent-warm" />
-                FreshMart for iOS &amp; Android
+                ZipBasket for iOS &amp; Android
               </span>
               <h2 className="font-serif font-medium text-[40px] sm:text-[60px] xl:text-[68px] leading-[1] tracking-[-0.03em] mt-4">
                 Carry the market<br /><em className="italic text-accent-warm">in your pocket</em>.
