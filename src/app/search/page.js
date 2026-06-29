@@ -7,7 +7,9 @@ import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import Shell from '@/components/Shell';
 import ProductCard from '@/components/ProductCard';
-import { getProducts } from '@/lib/products';
+import { getProducts, getCategories } from '@/lib/products';
+import { categoryAsset, categoryIcon } from '@/lib/categoryAssets';
+import { useAvailability } from '@/lib/availabilityContext';
 
 const RECENT   = ['Alphonso mango', 'Coriander', 'Sourdough', 'Farm milk'];
 const TRENDING = ['Strawberries', 'Free-range eggs', 'Paneer', 'Atta'];
@@ -26,7 +28,22 @@ function SearchInner() {
   const [q, setQ]           = useState(() => searchParams.get('q') || '');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [cats, setCats]       = useState([]);
+  const { availableSlugs, loaded } = useAvailability();
   const inputRef = useRef(null);
+
+  // Only categories vendors have available nearby (full list until availability
+  // resolves, so it isn't empty on first paint).
+  const visibleCats = loaded
+    ? cats.filter((c) => availableSlugs.has(String(c.slug).toLowerCase()))
+    : cats;
+
+  // Fetch the real category list (same source as the rail/home/browse).
+  useEffect(() => {
+    let cancelled = false;
+    getCategories().then((list) => { if (!cancelled) setCats(list); });
+    return () => { cancelled = true; };
+  }, []);
 
   // Reliable focus after client-side navigation
   useEffect(() => {
@@ -75,10 +92,28 @@ function SearchInner() {
         </div>
 
         {!q ? (
-          <div className="grid sm:grid-cols-2 gap-6 mb-10">
-            <Pills title="Recent searches" items={RECENT} onPick={setQ} />
-            <Pills title="Trending"        items={TRENDING} onPick={setQ} />
-          </div>
+          <>
+            {visibleCats.length > 0 && (
+              <div className="mb-9">
+                <h3 className="text-[11.5px] font-extrabold tracking-widest uppercase text-ink-3 mb-3">Shop by category</h3>
+                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                  {visibleCats.map((c) => {
+                    const asset = categoryAsset(c.slug);
+                    return (
+                      <Link key={c.slug} href={`/browse?category=${c.slug}`} className="rounded-2xl border border-line p-3 flex flex-col items-center gap-2 hover:-translate-y-0.5 transition-transform" style={{ backgroundColor: asset.bg }}>
+                        <img src={categoryIcon(c)} alt="" loading="lazy" className="w-12 h-12 object-contain" />
+                        <span className="text-[12px] font-bold capitalize text-center leading-tight">{c.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            <div className="grid sm:grid-cols-2 gap-6 mb-10">
+              <Pills title="Recent searches" items={RECENT} onPick={setQ} />
+              <Pills title="Trending"        items={TRENDING} onPick={setQ} />
+            </div>
+          </>
         ) : loading ? (
           <p className="text-[13.5px] text-ink-3 mb-4">Searching…</p>
         ) : results.length > 0 ? (

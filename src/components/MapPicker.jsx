@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Crosshair, MapPin, Navigation, Search, X } from 'lucide-react';
+import { ArrowLeft, LocateFixed, MapPin, Navigation, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { loadGoogleMaps } from '@/lib/googleMaps';
 
@@ -23,6 +23,9 @@ export default function MapPicker({ onConfirm, confirmLabel = 'Confirm Location'
   const mapRef    = useRef(null);
   const idleTimer = useRef(null);
   const lastGeocodedRef = useRef(null);
+  // Holds the user's GPS location once resolved, so the map opens centered on
+  // where they actually are instead of the New Delhi fallback.
+  const initialCoordsRef = useRef(null);
 
   const [mapsReady, setMapsReady]         = useState(false);
   const [geocoding, setGeocoding]         = useState(false);
@@ -100,13 +103,32 @@ export default function MapPicker({ onConfirm, confirmLabel = 'Confirm Location'
       .catch(() => setErr('Failed to load map'));
   }, []);
 
+  /* ── Center on the user's current location on open (GPS) ── */
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const c = { lat: coords.latitude, lng: coords.longitude };
+        initialCoordsRef.current = c;
+        // If the map is already up, recenter; otherwise init will use this.
+        if (mapRef.current) {
+          mapRef.current.panTo(c);
+          mapRef.current.setZoom(16);
+        }
+      },
+      () => { /* denied / unavailable → keep the default center */ },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+  }, []);
+
   useEffect(() => {
     if (!mapsReady || !mapDivRef.current) return;
     const maps = window.google.maps;
 
+    const start = initialCoordsRef.current || DEFAULT_CENTER;
     const map = new maps.Map(mapDivRef.current, {
-      center: DEFAULT_CENTER,
-      zoom: 15,
+      center: start,
+      zoom: initialCoordsRef.current ? 16 : 15,
       disableDefaultUI: true,
       zoomControl: true,
       clickableIcons: false,
@@ -126,7 +148,7 @@ export default function MapPicker({ onConfirm, confirmLabel = 'Confirm Location'
       }, GEOCODE_DEBOUNCE);
     });
 
-    reverseGeocode(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
+    reverseGeocode(start.lat, start.lng);
   }, [mapsReady, reverseGeocode]);
 
   /* ── Query debounce ── */
@@ -230,10 +252,13 @@ export default function MapPicker({ onConfirm, confirmLabel = 'Confirm Location'
 
             <button
               onClick={goToCurrent}
-              title="Use my location"
-              className="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center shrink-0 hover:bg-line-2 transition-colors"
+              title="Use my current location"
+              aria-label="Use my current location"
+              className="h-10 pl-3 pr-3.5 rounded-full bg-primary text-white shadow-md flex items-center gap-1.5 shrink-0 hover:bg-primary-l transition-colors"
+              style={{ boxShadow: 'inset 0 -2px 0 var(--color-primary-d), 0 4px 12px rgba(0,0,0,0.15)' }}
             >
-              <Crosshair size={18} className="text-primary" strokeWidth={2.2} />
+              <LocateFixed size={17} strokeWidth={2.4} />
+              <span className="text-[13px] font-bold hidden sm:inline">Locate me</span>
             </button>
           </div>
         </div>

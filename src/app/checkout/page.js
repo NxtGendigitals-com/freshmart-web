@@ -9,7 +9,6 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { clearCart, lineQty, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
 import { setActiveAddressId } from '@/redux/slices/locationSlice';
 import { getAddresses } from '@/lib/users';
-import { API_BASE } from '@/lib/api';
 import { checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
 
 // Payment ids must match the backend enum: 'upi' | 'cod'. (Card is not yet
@@ -122,7 +121,9 @@ export default function CheckoutPage() {
         orderId,
         amount: serverTotal,
         redirectUrl: `${origin}/payment/status?orderId=${orderId}&total=${serverTotal}`,
-        callbackUrl: `${API_BASE}/api/payments/callback`,
+        // Route the payment webhook through our own origin (Next proxies it to
+        // the backend), so the backend address isn't exposed to the client.
+        callbackUrl: `${origin}/api/payments/callback`,
       });
       dispatch(clearCart());
       const payUrl = payRes?.paymentUrl || payRes?.redirectUrl;

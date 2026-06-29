@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 
-// The backend host is configured at runtime, so allow it explicitly for the
-// image optimizer (dev is plain-http localhost) plus any https CDN the gateway
-// might hand back as a `coverImage`/`icon`/banner URL.
-const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000';
+// Server-only backend URL — note: NO `NEXT_PUBLIC_` prefix, so it is never
+// inlined into the browser bundle. The client only ever calls same-origin
+// `/api/*`; the rewrite below proxies those to the backend from the server, so
+// the real backend address never appears in the browser or network tab.
+const backend = process.env.API_BACKEND_URL || 'http://localhost:3000';
 let apiHost = 'localhost';
-try { apiHost = new URL(apiBase).hostname; } catch {}
+try { apiHost = new URL(backend).hostname; } catch {}
 
 const nextConfig = {
   reactCompiler: true,
@@ -21,6 +22,16 @@ const nextConfig = {
       { protocol: 'http', hostname: '127.0.0.1' },
       { protocol: 'http', hostname: apiHost },
     ],
+  },
+  // Same-origin API proxy. `afterFiles` runs after the app's own routes, so the
+  // local /api/maps and /api/dev handlers are served as-is; every other /api/*
+  // request is transparently forwarded to the backend gateway server-side.
+  async rewrites() {
+    return {
+      afterFiles: [
+        { source: '/api/:path*', destination: `${backend}/api/:path*` },
+      ],
+    };
   },
 };
 

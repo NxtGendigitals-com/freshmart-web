@@ -1,8 +1,16 @@
 // Thin fetch wrapper that talks to the API gateway and handles the backend's
 // `{ success, message, data }` response envelope.
 
-export const API_BASE   = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000';
-export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL   || 'http://localhost:3010';
+// In the browser, talk to our OWN origin ('' → relative `/api/...`); Next's
+// rewrite proxies those to the backend server-side, so the real backend URL
+// never appears in the network tab. On the server (SSR, route handlers) there
+// is no origin, so call the backend directly via a server-only env var.
+export const API_BASE = typeof window === 'undefined'
+  ? (process.env.API_BACKEND_URL || 'http://localhost:3000')
+  : '';
+// The socket connects directly from the browser, so its host is still needed
+// client-side (websockets can't go through the HTTP rewrite).
+export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3010';
 
 const TOKEN_KEY   = 'fm_access_token';
 const REFRESH_KEY = 'fm_refresh_token';

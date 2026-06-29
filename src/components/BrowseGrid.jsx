@@ -1,10 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import { Filter, SlidersHorizontal, Store } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Filter, SlidersHorizontal, Store } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import { categoryAsset, categoryIcon } from '@/lib/categoryAssets';
 import { useAvailability } from '@/lib/availabilityContext';
+
+// Sort is a view concern, so these stay static (not fetched). Applied to the
+// already location-filtered product list.
+const SORTS = [
+  { id: 'recommended', label: 'Recommended' },
+  { id: 'price-asc',   label: 'Price: Low to High' },
+  { id: 'price-desc',  label: 'Price: High to Low' },
+  { id: 'rating',      label: 'Rating' },
+  { id: 'fastest',     label: 'Fastest delivery' },
+];
+
+function sortProducts(list, sort) {
+  const arr = [...list];
+  switch (sort) {
+    case 'price-asc':  return arr.sort((a, b) => (a.price || 0) - (b.price || 0));
+    case 'price-desc': return arr.sort((a, b) => (b.price || 0) - (a.price || 0));
+    case 'rating':     return arr.sort((a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0));
+    case 'fastest':    return arr.sort((a, b) => (parseInt(a.time) || 999) - (parseInt(b.time) || 999));
+    default:           return arr; // recommended → backend order
+  }
+}
 
 /**
  * Location-aware browse grid. Renders the category tiles (gated by what's
@@ -14,9 +36,15 @@ import { useAvailability } from '@/lib/availabilityContext';
  */
 export default function BrowseGrid({ category, categories = [] }) {
   const { products, availableSlugs, loading, loaded } = useAvailability();
+  const [sort, setSort] = useState('recommended');
+  const [openMenu, setOpenMenu] = useState(null); // 'filters' | 'sort' | null
 
+  // Only categories vendors actually have available nearby — not the full list.
   const visibleCats = categories.filter((c) => availableSlugs.has(String(c.slug).toLowerCase()));
-  const list = category ? products.filter((p) => p.category === category) : products;
+  const list = sortProducts(
+    category ? products.filter((p) => p.category === category) : products,
+    sort,
+  );
 
   // No vendors online at all → honest empty state (mirrors the app).
   if (loaded && availableSlugs.size === 0) {
@@ -53,8 +81,70 @@ export default function BrowseGrid({ category, categories = [] }) {
       )}
 
       <div className="flex items-center gap-3 mb-6">
-        <button className="inline-flex items-center gap-2 h-10 px-3.5 rounded-[10px] border border-line bg-white text-[13px] font-semibold hover:border-ink-3"><Filter size={14} /> Filters</button>
-        <button className="inline-flex items-center gap-2 h-10 px-3.5 rounded-[10px] border border-line bg-white text-[13px] font-semibold hover:border-ink-3"><SlidersHorizontal size={14} /> Sort: Recommended</button>
+        {/* Filters — categories available from vendors nearby (not the full list) */}
+        <div className="relative">
+          <button
+            onClick={() => setOpenMenu((m) => (m === 'filters' ? null : 'filters'))}
+            className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-[10px] border bg-white text-[13px] font-semibold hover:border-ink-3 ${category ? 'border-primary text-primary' : 'border-line'}`}
+          >
+            <Filter size={14} /> Filters{category ? ' · 1' : ''}
+          </button>
+          {openMenu === 'filters' && (
+            <>
+              <button className="fixed inset-0 z-20 cursor-default" onClick={() => setOpenMenu(null)} aria-label="Close" />
+              <div className="absolute top-full left-0 mt-2 w-60 max-h-[60vh] overflow-y-auto bg-white border border-line rounded-[14px] shadow-xl z-30 p-2">
+                <div className="text-[10.5px] font-extrabold tracking-widest uppercase text-ink-3 px-2 py-1.5">Category</div>
+                <Link href="/browse" onClick={() => setOpenMenu(null)} className={`flex items-center justify-between px-2 py-2 rounded-lg text-[13.5px] font-semibold hover:bg-line-2 ${!category ? 'text-primary' : 'text-ink'}`}>
+                  All{!category && <Check size={15} />}
+                </Link>
+                {visibleCats.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/browse?category=${c.slug}`}
+                    onClick={() => setOpenMenu(null)}
+                    className={`flex items-center justify-between gap-2 px-2 py-2 rounded-lg text-[13.5px] font-semibold capitalize hover:bg-line-2 ${category === c.slug ? 'text-primary' : 'text-ink'}`}
+                  >
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <img src={categoryIcon(c)} alt="" loading="lazy" className="w-5 h-5 object-contain shrink-0" />
+                      <span className="truncate">{c.name}</span>
+                    </span>
+                    {category === c.slug && <Check size={15} className="shrink-0" />}
+                  </Link>
+                ))}
+                {visibleCats.length === 0 && (
+                  <div className="px-2 py-2 text-[12.5px] text-ink-3">No categories available nearby</div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Sort — static view options applied to the loaded products */}
+        <div className="relative">
+          <button
+            onClick={() => setOpenMenu((m) => (m === 'sort' ? null : 'sort'))}
+            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-[10px] border border-line bg-white text-[13px] font-semibold hover:border-ink-3"
+          >
+            <SlidersHorizontal size={14} /> Sort: {SORTS.find((s) => s.id === sort)?.label}
+          </button>
+          {openMenu === 'sort' && (
+            <>
+              <button className="fixed inset-0 z-20 cursor-default" onClick={() => setOpenMenu(null)} aria-label="Close" />
+              <div className="absolute top-full left-0 mt-2 w-56 bg-white border border-line rounded-[14px] shadow-xl z-30 p-2">
+                {SORTS.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => { setSort(s.id); setOpenMenu(null); }}
+                    className={`w-full text-left flex items-center justify-between px-2 py-2 rounded-lg text-[13.5px] font-semibold hover:bg-line-2 ${sort === s.id ? 'text-primary' : 'text-ink'}`}
+                  >
+                    {s.label}{sort === s.id && <Check size={15} />}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
         <span className="ml-auto text-[13px] text-ink-3">{loading ? 'Loading…' : `${list.length} items`}</span>
       </div>
 

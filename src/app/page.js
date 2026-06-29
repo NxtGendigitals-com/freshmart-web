@@ -8,6 +8,7 @@ import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
 import HeroLocation from '@/components/HeroLocation';
+import HeroCategoryChips from '@/components/HeroCategoryChips';
 import { NoVendorsBanner, HomeCategories, HomeHarvest, HomeBestsellers } from '@/components/HomeSections';
 import { getHeroBanners, getDealOfDayBanner, getCategories } from '@/lib/products';
 
@@ -61,7 +62,7 @@ export default async function HomePage() {
 
       {/* ============ HERO ============ */}
       <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 pt-4 sm:pt-5 pb-6 sm:pb-8 bg-bg">
-        <div className="relative grid lg:grid-cols-[1.1fr_1fr] gap-4 sm:gap-5 lg:items-center">
+        <div className="relative grid lg:grid-cols-[1.1fr_1fr] gap-4 sm:gap-5 lg:items-stretch">
           {/* LEFT — copy + search */}
           <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-primary-d bg-hero-gradient text-white min-h-[420px] flex flex-col">
             <div className="absolute top-6 right-6 w-44 h-44 rounded-full bg-accent-warm/15 blur-3xl" />
@@ -89,13 +90,7 @@ export default async function HomePage() {
                 </button>
               </form>
 
-              <div className="flex flex-wrap gap-2 mt-4">
-                {[['vegetables','🥬 Vegetables'],['fruits','🍎 Fruits'],['dairy','🥛 Dairy'],['bakery','🍞 Bakery']].map(([slug, label]) => (
-                  <Link key={slug} href={`/browse?category=${slug}`} className="h-9 px-3.5 rounded-full bg-white/15 border border-white/25 text-[12px] font-semibold text-white hover:bg-white/25 hover:border-white/40 transition-colors inline-flex items-center justify-center leading-none">
-                    {label}
-                  </Link>
-                ))}
-              </div>
+              <HeroCategoryChips categories={categories} />
             </div>
 
             {/* Bottom trust strip — inside hero */}
@@ -117,8 +112,10 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* RIGHT — hero banner carousel (box matches the 3:2 artwork → no crop) */}
-          <div className="relative rounded-[24px] sm:rounded-[28px] overflow-hidden aspect-[96/62]">
+          {/* RIGHT — hero banner carousel. On mobile it keeps the 3:2 artwork
+              ratio; on desktop it stretches to match the green panel's height
+              (items-stretch) so both columns are exactly the same height. */}
+          <div className="relative rounded-[24px] sm:rounded-[28px] overflow-hidden aspect-[96/62] lg:aspect-auto lg:h-full">
             <HeroBannerCarousel banners={heroBanners} />
           </div>
         </div>

@@ -13,7 +13,7 @@ import { ensurePushTokenRegistered } from '@/lib/pushToken';
 import { getSocket, syncSocketAuth } from '@/lib/socket';
 import { setLocation, bumpProductRefresh } from './slices/locationSlice';
 import { checkServiceability } from '@/lib/users';
-import { api, API_BASE } from '@/lib/api';
+import { api } from '@/lib/api';
 import { AvailabilityProvider } from '@/lib/availabilityContext';
 
 function Hydrator() {
