@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import TopBar from '@/components/TopBar';
 import NavBar from '@/components/NavBar';
+import ServiceAlertBar from '@/components/ServiceAlertBar';
 import Footer from '@/components/Footer';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
 import HeroLocation from '@/components/HeroLocation';
@@ -59,10 +60,11 @@ export default async function HomePage() {
     <>
       <TopBar />
       <NavBar />
+      <ServiceAlertBar />
 
       {/* ============ HERO ============ */}
-      <section className="w-full px-4 sm:px-6 lg:px-12 xl:px-16 pt-4 sm:pt-5 pb-6 sm:pb-8 bg-bg">
-        <div className="relative grid lg:grid-cols-[1.1fr_1fr] gap-4 sm:gap-5 lg:items-stretch">
+      <section className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-5 pb-6 sm:pb-8 bg-bg">
+        <div className="relative grid lg:grid-cols-[1fr_1.2fr] gap-4 sm:gap-5 lg:items-stretch">
           {/* LEFT — copy + search */}
           <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-primary-d bg-hero-gradient text-white min-h-[420px] flex flex-col">
             <div className="absolute top-6 right-6 w-44 h-44 rounded-full bg-accent-warm/15 blur-3xl" />

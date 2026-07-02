@@ -105,7 +105,7 @@ export function HomeHarvest() {
         />
       </div>
       <div className="-mx-0 overflow-x-auto no-scrollbar">
-        <div className="flex gap-4 px-4 sm:px-6 lg:px-12 xl:px-16 pb-2">
+        <div className="flex gap-4 px-4 sm:px-6 lg:px-12 xl:px-16 pt-3 pb-8">
           {harvest.map((p) => (
             <div key={p.id} className="shrink-0 w-[200px] sm:w-[220px]">
               <ProductCard product={p} />

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# FreshMart Web (ZipBasket)
 
-## Getting Started
+The customer-facing web storefront for **ZipBasket** — a 10-minute grocery delivery service. Built with the Next.js App Router, it mirrors the mobile app's shopping flow: browse produce from nearby farms, build a cart, check serviceability, and place COD / PhonePe orders with live order tracking.
 
-First, run the development server:
+> **Heads up:** this repo pins a build of Next.js with breaking changes from what you may know. Read the relevant guide in `node_modules/next/dist/docs/` before writing code, and see `AGENTS.md`.
+
+## Tech stack
+
+- **Next.js 16** (App Router) + **React 19**
+- **Redux Toolkit** + **react-redux** for cart, auth, location and wishlist state
+- **socket.io-client** for realtime order tracking and vendor availability
+- **Tailwind CSS v4** with design tokens in `src/app/globals.css`
+- **lucide-react** icons; **Inter / Fraunces / JetBrains Mono** via `next/font`
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Dev server on port **3001** |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build on port **3001** |
+| `npm run lint` | ESLint |
 
-## Learn More
+### Environment
 
-To learn more about Next.js, take a look at the following resources:
+Configuration lives in `.env` (consumed by `src/lib/api.js` and the maps helpers):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Description |
+|---|---|
+| `API_BACKEND_URL` | API gateway base URL (server-side; default `http://localhost:3000`) |
+| `NEXT_PUBLIC_SOCKET_URL` | Socket server URL (default `http://localhost:3010`) |
+| `GOOGLE_MAPS_KEY` / `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | Google Maps keys |
+| `NEXT_PUBLIC_TEST_MODE` | Enables test/dev helpers |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The web client talks to the backend microservices through the API gateway — it is **not** a standalone app.
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/             App Router routes (home, browse, search, product, cart,
+                   checkout, orders, track, wishlist, profile, notifications,
+                   help-support, faq, legal, promo-codes, saved-addresses, login)
+  components/      Shared UI — NavBar, Footer, Shell, ProductCard, ServiceAlertBar…
+  lib/             API client, products/orders/auth helpers, socket, availability
+  redux/           Store, slices (auth, cart, location, wishlist, language) & Providers
+  middleware.js    Route protection (redirects guarded routes to /login)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Most pages are composed via `components/Shell.jsx` (TopBar → NavBar → ServiceAlertBar → content → Footer). Location-aware product availability is shared through `lib/availabilityContext.jsx` so a single fetch feeds every surface; a red `ServiceAlertBar` appears under the navbar when no vendor is available nearby or the location isn't serviceable.
+
+## Notes
+
+- Auth uses an OTP flow (`lib/auth.js`); guarded routes are enforced in `src/middleware.js`. Referral links (`/login?ref=CODE`) prefill the signup form.
+- Realtime: the socket (re)connects on login/token-refresh; `vendor:availability` events refresh the catalog live, and order tracking subscribes per-order.
+- See `pending.md` for backend-wiring status and `changelog.md` for release history.

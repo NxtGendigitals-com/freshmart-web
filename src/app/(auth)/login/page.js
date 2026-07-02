@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Clock, Lock, MapPin, Shield, Smartphone, Tag } from 'lucide-react';
@@ -25,6 +25,16 @@ export default function LoginPage() {
   // Signup OTP flow
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
+
+  // Arriving from a referral link (?ref=CODE) → prefill the code and open signup.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    // One-time sync from the URL (query string is client-only, so this can't
+    // run during render without a hydration mismatch).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (ref) { setReferral(ref.toUpperCase()); setMode('signup'); }
+  }, []);
 
   function resetSignup() {
     setOtpSent(false);

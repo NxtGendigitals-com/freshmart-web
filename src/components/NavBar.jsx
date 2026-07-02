@@ -38,6 +38,7 @@ export default function NavBar() {
   }, [router]);
 
   return (
+    <>
     <header className="bg-white border-b border-line sticky top-0 z-40 backdrop-blur-sm bg-white/95">
       {/* ============ DESKTOP / TABLET ============ */}
       <div className="hidden lg:grid w-full h-[78px] px-6 lg:px-12 xl:px-16 grid-cols-[auto_auto_1fr_auto] gap-4 xl:gap-6 items-center">
@@ -141,6 +142,7 @@ export default function NavBar() {
           </form>
         </div>
       </div>
+    </header>
 
       {/* ============ MOBILE DRAWER ============ */}
       {menuOpen && (
@@ -162,7 +164,7 @@ export default function NavBar() {
                 <ChevronDown size={14} className="-rotate-90 text-ink-3" />
               </Link>
             ) : (
-              <Link href="/login" onClick={() => setMenuOpen(false)} className="block btn-shadow mx-3 mt-3 h-12 rounded-xl bg-primary text-white! grid place-items-center font-extrabold text-[13.5px]">
+              <Link href="/login" onClick={() => setMenuOpen(false)} className="btn-shadow mx-3 mt-3 h-12 rounded-xl bg-primary text-white! grid place-items-center font-extrabold text-[13.5px]">
                 Sign in / Create account
               </Link>
             )}
@@ -189,6 +191,6 @@ export default function NavBar() {
           </aside>
         </>
       )}
-    </header>
+    </>
   );
 }

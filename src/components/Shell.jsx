@@ -3,12 +3,14 @@ import NavBar from './NavBar';
 import CategoryRail from './CategoryRail';
 import Footer from './Footer';
 import ActiveOrderStrip from './ActiveOrderStrip';
+import ServiceAlertBar from './ServiceAlertBar';
 
 export default function Shell({ children, withRail = false, topbarMessage }) {
   return (
     <>
       <TopBar message={topbarMessage} />
       <NavBar />
+      <ServiceAlertBar />
       <ActiveOrderStrip />
       {withRail && <CategoryRail />}
       {children}
