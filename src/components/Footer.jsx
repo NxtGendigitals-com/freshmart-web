@@ -27,8 +27,8 @@ const LINK_GROUPS = [
     links: [
       { label: 'Help centre', href: '/help-support' },
       { label: 'FAQs', href: '/faq' },
-      { label: 'Legal', href: '/legal' },
-      { label: 'Privacy', href: '/privacy-policy' },
+      { label: 'Refunds & returns', href: '/refund-policy' },
+      { label: 'Shipping & delivery', href: '/shipping-policy' },
     ],
   },
 ];
@@ -79,13 +79,13 @@ export default function Footer() {
           <div>
             <Logo white />
             <p className="mt-5 max-w-[330px] text-[13.5px] leading-[1.7] text-white/68">
-              Bengaluru&apos;s quick grocery market for fresher produce, calmer replenishment, and cleaner last-mile delivery.
+              Harda&apos;s quick grocery market for fresher produce, calmer replenishment, and cleaner last-mile delivery.
             </p>
 
             <div className="mt-6 space-y-3 text-[13px] text-white/72">
-              <a href="mailto:hello@zipbasket.in" className="flex items-center gap-2.5 hover:text-accent-warm">
+              <a href="mailto:info@zipbasket.in" className="flex items-center gap-2.5 hover:text-accent-warm">
                 <Mail size={15} strokeWidth={2.2} className="text-accent-warm" />
-                hello@zipbasket.in
+                info@zipbasket.in
               </a>
             </div>
           </div>
@@ -113,9 +113,15 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/12 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 ZipBasket Foods Pvt. Ltd.</span>
-          <span className="font-mono text-[11px]">FSSAI 10020043000123 · Bengaluru</span>
-          <Link href="/legal" className="hover:text-accent-warm">Privacy · Terms · Cookies</Link>
+          <span>© 2026 Khethan Foods</span>
+          <span className="font-mono text-[11px]">FSSAI 10020043000123 · Harda, M.P.</span>
+          <span className="flex items-center gap-2">
+            <Link href="/privacy-policy" className="hover:text-accent-warm">Privacy</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/terms" className="hover:text-accent-warm">Terms</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/cookies" className="hover:text-accent-warm">Cookies</Link>
+          </span>
         </div>
       </div>
     </footer>

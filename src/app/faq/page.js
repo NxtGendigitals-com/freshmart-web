@@ -89,7 +89,7 @@ export default function FaqPage() {
 
         <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-12">
           Still stuck? Reach us at{' '}
-          <a href="mailto:hello@zipbasket.in" className="text-primary font-bold">hello@zipbasket.in</a>{' '}
+          <a href="mailto:info@zipbasket.in" className="text-primary font-bold">info@zipbasket.in</a>{' '}
           or open a ticket from <Link href="/help-support" className="text-primary font-bold">Help &amp; Support</Link>.
         </p>
       </main>

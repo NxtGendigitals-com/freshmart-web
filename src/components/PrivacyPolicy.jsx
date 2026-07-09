@@ -13,7 +13,7 @@ export default function PrivacyPolicy() {
       <p className="text-[14px] text-ink-3 mt-2">Last updated: 2 July 2026</p>
 
       <p className={P}>
-        This Privacy Policy describes how ZipBasket Foods Pvt. Ltd. (&ldquo;ZipBasket&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
+        This Privacy Policy describes how Khethan Foods (&ldquo;ZipBasket&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
         &ldquo;us&rdquo;) collects, uses, stores, discloses, and protects your information when you access or use the ZipBasket website,
         mobile application, and related services (together, the &ldquo;Platform&rdquo;). We are committed to protecting your privacy and
         to handling your personal information responsibly, transparently, and in accordance with applicable law. By using the Platform,
@@ -225,10 +225,10 @@ export default function PrivacyPolicy() {
         law.
       </p>
       <ul className={UL}>
-        <li><strong>Data Fiduciary:</strong> ZipBasket Foods Pvt. Ltd.</li>
-        <li><strong>Registered address:</strong> Bengaluru, Karnataka, India</li>
+        <li><strong>Data Fiduciary:</strong> Khethan Foods</li>
+        <li><strong>Registered address:</strong> Harda, M.P., India</li>
         <li><strong>Grievance Officer:</strong> The Grievance Officer, ZipBasket</li>
-        <li><strong>Email:</strong> <a href="mailto:hello@zipbasket.in" className="text-primary font-semibold">hello@zipbasket.in</a></li>
+        <li><strong>Email:</strong> <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a></li>
         <li><strong>Support:</strong> via the Help &amp; Support section in the app</li>
         <li><strong>FSSAI Licence:</strong> 10020043000123</li>
       </ul>
