@@ -24,8 +24,8 @@ export default function TermsAndConditions() {
         including the related mobile site and mobile application (hereinafter referred to as the &ldquo;Platform&rdquo;).
       </p>
       <p className={P}>
-        The Platform is owned and operated by <strong>Khethan Foods</strong>, a company incorporated under the applicable laws
-        of India with its registered office at Harda, M.P., India (hereinafter referred to as the &ldquo;Platform Owner&rdquo;,
+        The Platform is owned and operated by <strong>Khetan Foods</strong>, a company incorporated under the Companies Act,
+        1956 with its registered office at India (hereinafter referred to as the &ldquo;Platform Owner&rdquo;,
         &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
       </p>
       <p className={P}>
@@ -119,8 +119,8 @@ export default function TermsAndConditions() {
         All concerns or communications relating to these Terms must be communicated to us using the contact information provided below.
       </p>
       <ul className={UL}>
-        <li><strong>Platform Owner:</strong> Khethan Foods</li>
-        <li><strong>Registered address:</strong> Harda, M.P., India</li>
+        <li><strong>Platform Owner:</strong> Khetan Foods</li>
+        <li><strong>Registered address:</strong> India</li>
         <li><strong>Email:</strong> <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a></li>
         <li><strong>Support:</strong> via the Help &amp; Support section in the app</li>
       </ul>
