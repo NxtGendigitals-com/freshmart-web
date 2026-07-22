@@ -21,6 +21,7 @@ export default function SelectLocationPage() {
       coords:  { lat, lng },
       address: { label: shortAddress || fullAddress.split(',')[0], line1: fullAddress },
       serviceable,
+      activeAddressId: null, // ad-hoc pin, not a saved address — clear any stale active id
     }));
     router.back();
   }

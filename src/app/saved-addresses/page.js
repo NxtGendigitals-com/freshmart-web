@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Briefcase, CheckCircle2, Edit3, Home, MapPin, Plus, Trash2 } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { setActiveAddressId } from '@/redux/slices/locationSlice';
+import { setLocation } from '@/redux/slices/locationSlice';
 import { deleteAddress, getAddresses } from '@/lib/users';
 
 function iconFor(label) {
@@ -28,6 +28,18 @@ export default function AddressesPage() {
       setList(Array.isArray(data) ? data : (data?.addresses || []));
     } catch { setList([]); }
     finally { setLoading(false); }
+  }
+
+  // Selecting a saved address updates the ONE location object — coords (delivery),
+  // the shown address label, and the active id — so the top-bar address and the
+  // checkout delivery target always agree. Mirrors the app's updateLocationManually.
+  function selectAddress(a) {
+    const id = a._id || a.id;
+    dispatch(setLocation({
+      coords:  (a.lat != null && a.lng != null) ? { lat: a.lat, lng: a.lng } : undefined,
+      address: { label: a.label || 'Address', line1: a.fullAddress || [a.line1, a.city, a.pin].filter(Boolean).join(', ') },
+      activeAddressId: id,
+    }));
   }
 
   async function onDelete(id) {
@@ -85,7 +97,7 @@ export default function AddressesPage() {
                   {!active && (
                     <div className="mt-3 flex justify-end">
                       <button
-                        onClick={() => dispatch(setActiveAddressId(id))}
+                        onClick={() => selectAddress(a)}
                         className="text-[12px] font-extrabold text-primary bg-tint border border-tint2 px-3 py-1.5 rounded-lg hover:bg-tint2 transition-colors"
                       >
                         Set as active

@@ -1,22 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, Home, MapPin, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Home, MapPin, Wallet, X } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { clearCart, lineQty, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
 import { setActiveAddressId } from '@/redux/slices/locationSlice';
 import { getAddresses } from '@/lib/users';
-import { checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
+import { cancelOrder, checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
+import { useActiveOrder } from '@/lib/activeOrderContext';
+import { deriveStatus, statusLabel } from '@/lib/orderStatus';
+
+// UPI/PhonePe is built end-to-end but gated: it only appears when the flag is on
+// AND the backend gateway has PhonePe keys configured. Off by default → COD only.
+const UPI_ENABLED = process.env.NEXT_PUBLIC_PAYMENTS_UPI_ENABLED === 'true';
 
 // Payment ids must match the backend enum: 'upi' | 'cod'. (Card is not yet
 // supported server-side, so it is intentionally not offered here.)
 const PAYMENTS = [
-  { id: 'upi', label: 'PhonePe / UPI',   sub: 'Pay via UPI app',     ic: <Wallet size={18} /> },
+  UPI_ENABLED && { id: 'upi', label: 'PhonePe / UPI', sub: 'Pay via UPI app', ic: <Wallet size={18} /> },
   { id: 'cod', label: 'Cash on delivery', sub: 'Pay the rider in cash', ic: <Home size={18} /> },
-];
+].filter(Boolean);
+
+// Derived statuses that mean a rider is on board → the order is really placed.
+const SUCCESS_STATUSES = new Set(['rider_assigned', 'on_the_way', 'partially_delivered', 'delivered']);
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -24,14 +33,21 @@ export default function CheckoutPage() {
   const items = useAppSelector(selectCartItems);
   const subtotal = useAppSelector(selectCartSubtotal);
   const activeAddressId = useAppSelector((s) => s.location.activeAddressId);
+  const { activeOrder, cancelDeadline, refresh: refreshActiveOrder } = useActiveOrder();
 
   const [addresses, setAddresses] = useState([]);
-  const [pay,  setPay]  = useState('upi');
+  const [pay,  setPay]  = useState(UPI_ENABLED ? 'upi' : 'cod');
   const [promo, setPromo] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+
+  // Post-placement flow (mirrors the app): the order isn't "done" until a vendor
+  // accepts AND a rider is assigned. `flow` drives the live finding screens.
+  const [flow, setFlow] = useState('form'); // form | placing | finding | error
+  const [placedId, setPlacedId] = useState(null);
+  const seenActiveRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -71,7 +87,7 @@ export default function CheckoutPage() {
       setErr('This address has no map location. Please edit it and set a pin on the map.');
       return;
     }
-    setBusy(true); setErr('');
+    setBusy(true); setErr(''); setFlow('placing');
     try {
       // Backend contract: items use `quantity`, and a full deliveryAddress
       // object with coordinates is required (it never resolves an addressId).
@@ -108,9 +124,14 @@ export default function CheckoutPage() {
       const serverTotal = order?.totalAmount ?? total;
 
       if (pay === 'cod') {
+        // COD confirm triggers backend vendor routing. Enter the live finding
+        // flow — success only after a rider is assigned (never optimistic).
+        setPlacedId(orderId);
+        seenActiveRef.current = false;
+        setFlow('finding');
         await confirmCod(orderId).catch(() => {});
         dispatch(clearCart());
-        router.push(`/order-success?orderId=${orderId}&total=${serverTotal}`);
+        refreshActiveOrder();
         return;
       }
 
@@ -133,7 +154,85 @@ export default function CheckoutPage() {
       router.push(`/payment/status?txnId=${txnId}&orderId=${orderId}&total=${serverTotal}`);
     } catch (e) {
       setErr(e.message);
+      setFlow('form');
     } finally { setBusy(false); }
+  }
+
+  // Drive the finding flow off the global active-order engine: advance to the
+  // success page only once a rider is assigned; if the order object disappears
+  // after we'd seen it, it ended without success (the global popup explains why).
+  useEffect(() => {
+    if (flow !== 'finding' || !placedId) return;
+    const mine = activeOrder && activeOrder._id === placedId ? activeOrder : null;
+    if (mine) {
+      seenActiveRef.current = true;
+      if (SUCCESS_STATUSES.has(deriveStatus(mine))) {
+        const t = mine.totalAmount ?? '';
+        router.push(`/order-success?orderId=${placedId}${t ? `&total=${t}` : ''}`);
+      }
+      return;
+    }
+    if (seenActiveRef.current) { setFlow('form'); router.push('/'); }
+  }, [flow, placedId, activeOrder, router]);
+
+  // Safety net so the finding screen never hangs forever if no event arrives.
+  useEffect(() => {
+    if (flow !== 'finding') return;
+    const t = setTimeout(() => setFlow('error'), 120000);
+    return () => clearTimeout(t);
+  }, [flow]);
+
+  async function cancelWhileFinding() {
+    if (!placedId) return;
+    try { await cancelOrder(placedId, 'customer_cancelled'); } catch {}
+    refreshActiveOrder();
+    setFlow('form');
+    router.push('/');
+  }
+
+  /* ── Live finding / placing screen ── */
+  if (flow === 'placing' || flow === 'finding') {
+    const mine = activeOrder && activeOrder._id === placedId ? activeOrder : null;
+    const derived = mine ? deriveStatus(mine) : 'finding_vendor';
+    const label = flow === 'placing' ? 'Placing your order…' : statusLabel(derived);
+    // Cancel is allowed during the finding phase; the backend enforces the
+    // exact window, so we don't recompute time-left during render.
+    const canCancel = flow === 'finding' && Boolean(cancelDeadline);
+    return (
+      <Shell>
+        <main className="max-w-[560px] mx-auto px-4 sm:px-8 py-20 text-center">
+          <span className="w-16 h-16 rounded-full border-4 border-tint border-t-primary animate-spin mx-auto mb-6 block" />
+          <h1 className="font-serif font-semibold text-[30px] tracking-tight">{label}</h1>
+          <p className="text-ink-3 mt-2">
+            {derived === 'finding_rider'
+              ? 'A store confirmed your order — finding a delivery partner now.'
+              : 'Sending your order to the nearest store. This usually takes a few seconds.'}
+          </p>
+          {placedId && <p className="text-[12.5px] text-ink-4 mt-4 font-mono">Order #{placedId.slice(-6).toUpperCase()}</p>}
+          {canCancel && (
+            <button onClick={cancelWhileFinding} className="mt-8 h-12 px-6 rounded-[13px] border-[1.5px] border-line bg-white text-accent font-extrabold text-[13px] inline-flex items-center justify-center gap-2 mx-auto">
+              <X size={15} /> Cancel order
+            </button>
+          )}
+        </main>
+      </Shell>
+    );
+  }
+
+  /* ── Connection/error fallback ── */
+  if (flow === 'error') {
+    return (
+      <Shell>
+        <main className="max-w-[560px] mx-auto px-4 sm:px-8 py-20 text-center">
+          <h1 className="font-serif font-semibold text-[30px] tracking-tight">We lost connection</h1>
+          <p className="text-ink-3 mt-2">Your order may still be placed. Check your orders for the latest status.</p>
+          <div className="mt-8 flex gap-3 justify-center">
+            <Link href="/orders" className="btn-shadow h-[52px] px-6 rounded-[13px] bg-primary text-white! font-extrabold inline-flex items-center justify-center">View my orders</Link>
+            <Link href="/" className="h-[52px] px-6 rounded-[13px] border-[1.5px] border-line bg-white font-bold inline-flex items-center justify-center">Home</Link>
+          </div>
+        </main>
+      </Shell>
+    );
   }
 
   return (

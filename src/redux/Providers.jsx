@@ -15,6 +15,7 @@ import { setLocation, bumpProductRefresh } from './slices/locationSlice';
 import { checkServiceability } from '@/lib/users';
 import { api } from '@/lib/api';
 import { AvailabilityProvider } from '@/lib/availabilityContext';
+import { ActiveOrderProvider } from '@/lib/activeOrderContext';
 
 function Hydrator() {
   const dispatch   = useDispatch();
@@ -108,7 +109,9 @@ export default function Providers({ children }) {
     <Provider store={store}>
       <Hydrator />
       <AvailabilityProvider>
-        {children}
+        <ActiveOrderProvider>
+          {children}
+        </ActiveOrderProvider>
       </AvailabilityProvider>
     </Provider>
   );

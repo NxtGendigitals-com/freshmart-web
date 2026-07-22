@@ -2,9 +2,11 @@ import Link from 'next/link';
 import { Check, MapPin, Package, Phone, Receipt, Star, Truck } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { getOrder } from '@/lib/orders';
+import { STEP_DEFS, stepProgress } from '@/lib/orderStatus';
 import { productImageFor } from '@/lib/categoryAssets';
 import CancelOrderButton from './CancelOrderButton';
 import ReorderButton from './ReorderButton';
+import DeliveryOtp from './DeliveryOtp';
 
 function fmt(s) {
   if (!s) return '';
@@ -12,25 +14,11 @@ function fmt(s) {
   catch { return s; }
 }
 
-// Derive a customer-facing timeline from the real order status. The backend
-// has no per-step timestamps, so steps render done/active based on progress.
-const STEP_DEFS = [
-  { k: 'placed',    l: 'Order placed' },
-  { k: 'confirmed', l: 'Confirmed' },
-  { k: 'on_way',    l: 'Out for delivery' },
-  { k: 'delivered', l: 'Delivered' },
-];
-const STATUS_PROGRESS = {
-  stock_check: 0, awaiting_payment: 0, confirmed: 1,
-  partially_delivered: 2, delivered: 3,
-};
-
+// Customer-facing timeline from the shared status derivation (same logic the app
+// uses), so granularity matches everywhere. Backend has no per-step timestamps.
 function buildSteps(order) {
   if (!order || ['cancelled', 'failed'].includes(order.status)) return [];
-  let progress = STATUS_PROGRESS[order.status] ?? 0;
-  const subStatuses = (order.subOrders || []).map((so) => so.status);
-  if (subStatuses.some((s) => s === 'picked' || s === 'rider_assigned')) progress = Math.max(progress, 2);
-  if (order.status === 'delivered') progress = 3;
+  const progress = stepProgress(order);
   return STEP_DEFS.map((d, i) => ({
     ...d,
     done: i < progress || progress === 3,
@@ -158,6 +146,8 @@ export default async function OrderDetailPage({ params }) {
           </div>
 
           <aside className="space-y-5 h-fit sticky top-24">
+            {!cancelled && <DeliveryOtp orderId={order._id || id} />}
+
             <div className="bg-white border border-line rounded-[24px] p-6">
               <h3 className="font-serif font-semibold text-[18px] mb-3 flex items-center gap-2"><Receipt size={16} /> Bill</h3>
               <div className="space-y-2 text-[14px]">

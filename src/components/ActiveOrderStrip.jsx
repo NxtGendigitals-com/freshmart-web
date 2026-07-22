@@ -1,77 +1,35 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Package, X } from 'lucide-react';
-import { useAppSelector } from '@/redux/hooks';
-import { api } from '@/lib/api';
-import { getSocket } from '@/lib/socket';
+import { useActiveOrder } from '@/lib/activeOrderContext';
+import { deriveStatus, orderStatusLabel } from '@/lib/orderStatus';
 
-const ACTIVE_STATUSES = new Set(['confirmed', 'awaiting_payment', 'on_the_way', 'partially_delivered']);
-
-const STATUS_LABEL = {
-  confirmed:           'Order confirmed — preparing now',
-  awaiting_payment:    'Awaiting payment',
-  on_the_way:          'Rider is on the way',
-  partially_delivered: 'Partially delivered',
-};
-
-const STATUS_COLOR = {
-  confirmed:           '#1B5E20',
-  awaiting_payment:    '#C77A0F',
-  on_the_way:          '#1565C0',
+// Colour per (derived) stage so the strip reads at a glance.
+const STAGE_COLOR = {
+  finding_vendor:      '#C77A0F',
+  confirmed:           '#C77A0F',
+  finding_rider:       '#1565C0',
+  rider_assigned:      '#1565C0',
+  on_the_way:          '#1B5E20',
   partially_delivered: '#6b7771',
+  awaiting_payment:    '#C77A0F',
 };
 
 export default function ActiveOrderStrip() {
-  const token = useAppSelector((s) => s.auth.accessToken);
-  const [order,     setOrder]     = useState(null);
+  const { activeOrder, deliveryOtp } = useActiveOrder();
   const [dismissed, setDismissed] = useState(false);
 
-  const fetchActive = async () => {
-    try {
-      const data = await api.get('/api/orders?limit=10');
-      const orders = Array.isArray(data) ? data : (data?.orders ?? data?.data ?? []);
-      return orders.find((o) => ACTIVE_STATUSES.has(o.status)) ?? null;
-    } catch { return null; }
-  };
+  if (!activeOrder || dismissed) return null;
 
-  useEffect(() => {
-    if (!token) { setOrder(null); return; }
-    setDismissed(false);
-    fetchActive().then(setOrder);
-
-    const socket = getSocket();
-
-    const onConfirmed = () => fetchActive().then(setOrder);
-
-    const onStatus = ({ orderId, status }) => {
-      if (!ACTIVE_STATUSES.has(status)) {
-        setOrder((prev) => (prev?._id === orderId ? null : prev));
-      } else {
-        setOrder((prev) => prev?._id === orderId ? { ...prev, status } : prev);
-      }
-    };
-
-    socket.on('order:confirmed', onConfirmed);
-    socket.on('order:status',    onStatus);
-    return () => {
-      socket.off('order:confirmed', onConfirmed);
-      socket.off('order:status',    onStatus);
-    };
-  }, [token]);
-
-  if (!order || dismissed) return null;
-
-  const label = STATUS_LABEL[order.status] ?? 'Order in progress';
-  const color = STATUS_COLOR[order.status] ?? '#1B5E20';
-  const itemSummary = order.items?.slice(0, 2).map((i) => i.name).join(', ');
+  const derived = deriveStatus(activeOrder);
+  const label = orderStatusLabel(activeOrder);
+  const color = STAGE_COLOR[derived] ?? '#1B5E20';
+  const itemSummary = activeOrder.items?.slice(0, 2).map((i) => i.name).join(', ');
 
   return (
-    <div
-      className="w-full px-4 py-2.5 flex items-center gap-3"
-      style={{ backgroundColor: color, color: '#fff' }}
-    >
+    <div className="w-full px-4 py-2.5 flex items-center gap-3" style={{ backgroundColor: color, color: '#fff' }}>
       <Package size={16} strokeWidth={2} className="shrink-0 opacity-90" />
       <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-3">
         <span className="font-bold text-[13px] leading-snug">{label}</span>
@@ -79,8 +37,13 @@ export default function ActiveOrderStrip() {
           <span className="text-[12px] opacity-75 truncate hidden sm:inline">· {itemSummary}</span>
         )}
       </div>
+      {deliveryOtp && (
+        <span className="shrink-0 text-[12px] font-extrabold bg-white/20 rounded-md px-2 py-0.5">
+          OTP {deliveryOtp}
+        </span>
+      )}
       <Link
-        href={`/orders/${order._id}`}
+        href={`/orders/${activeOrder._id}`}
         className="shrink-0 text-[12px] font-extrabold underline underline-offset-2 opacity-90 hover:opacity-100"
       >
         Track

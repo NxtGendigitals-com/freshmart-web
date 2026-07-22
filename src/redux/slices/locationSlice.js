@@ -35,6 +35,13 @@ const locationSlice = createSlice({
       state.coords  = payload.coords  || state.coords;
       state.address = payload.address || state.address;
       if (typeof payload.serviceable === 'boolean') state.serviceable = payload.serviceable;
+      // Single source of truth (mirrors the app's one `location` object): whenever
+      // coords/address change we reconcile which saved address is active, so the
+      // shown address and the delivery target can never drift apart. Callers pass
+      // `activeAddressId: <id>` when the location came from a saved address, or
+      // `null` for an ad-hoc map pin that isn't in the address book. Omitting the
+      // key (e.g. a serviceability-only update) leaves the active address as-is.
+      if ('activeAddressId' in payload) state.activeAddressId = payload.activeAddressId ?? null;
       if (typeof window !== 'undefined') {
         localStorage.setItem(KEY, JSON.stringify({
           coords: state.coords, address: state.address, serviceable: state.serviceable,

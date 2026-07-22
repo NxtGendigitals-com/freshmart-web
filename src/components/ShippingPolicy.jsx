@@ -26,7 +26,7 @@ export default function ShippingPolicy() {
 
       <h2 className={H2}>2. Delivery Time</h2>
       <p className={P}>
-        We aim to deliver most orders quickly, often within minutes of confirmation, subject to product availability, order size, weather,
+        We aim to deliver most orders quickly, typically within 30 minutes of confirmation, subject to product availability, order size, weather,
         traffic, and demand. Estimated delivery times shown on the Platform are indicative and not guaranteed. During peak hours, adverse
         weather, or other circumstances beyond our reasonable control, delivery may take longer.
       </p>

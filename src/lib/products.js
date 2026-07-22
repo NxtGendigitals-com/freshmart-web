@@ -86,6 +86,25 @@ export async function getProduct(id) {
   }
 }
 
+/**
+ * Fetch backend-ranked "similar" products for a given product. Mirrors the
+ * mobile app's `GET /products/:id/similar?lat&lng` call on the detail screen:
+ * when coords are supplied the gateway restricts results to products from
+ * online vendors serving the user's location. Returns `[]` on any error.
+ */
+export async function getSimilarProducts(id, { lat, lng } = {}) {
+  if (!id) return [];
+  const qs = new URLSearchParams();
+  if (lat != null && lng != null) { qs.set('lat', String(lat)); qs.set('lng', String(lng)); }
+  try {
+    const data = await api.get(`/api/products/${id}/similar${qs.toString() ? `?${qs}` : ''}`);
+    const list = Array.isArray(data) ? data : data?.products || data?.items || [];
+    return list.map(normalizeProduct).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 // Backend enum: 'fruits' | 'vegetables' | 'spices' | 'dairy' | 'bakery' | 'other'
 const FALLBACK_CATEGORIES = [
   { slug: 'vegetables', name: 'Vegetables' },

@@ -11,7 +11,7 @@ import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import SmartImage from '@/components/SmartImage';
-import { getProduct, getProducts } from '@/lib/products';
+import { getProduct, getProducts, getSimilarProducts } from '@/lib/products';
 import { categoryAsset } from '@/lib/categoryAssets';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { addItem, selectCartItems } from '@/redux/slices/cartSlice';
@@ -42,6 +42,7 @@ export default function ProductPage({ params }) {
   const { id } = use(params);
   const dispatch = useAppDispatch();
   const fav = useAppSelector(isWishlisted(id));
+  const coords = useAppSelector((s) => s.location.coords);
   const cartItems = useAppSelector(selectCartItems);
   const inCart = cartItems.find((i) => i.productId === id);
 
@@ -60,14 +61,25 @@ export default function ProductPage({ params }) {
     return () => { cancelled = true; };
   }, [id]);
 
+  // Related products — mirrors the mobile app's `/products/:id/similar?lat&lng`
+  // call. We pass the delivery coords so results honour vendor serviceability,
+  // then fall back to a category listing if the backend returns nothing.
   useEffect(() => {
-    if (!product?.category) return;
+    if (!product) return;
     let cancelled = false;
-    getProducts({ category: product.category }).then((list) => {
-      if (!cancelled) setRelated(list.filter((p) => p.id !== id).slice(0, 5));
+    const loc = coords ? { lat: coords.lat, lng: coords.lng } : {};
+    getSimilarProducts(id, loc).then((similar) => {
+      if (cancelled) return;
+      const list = similar.filter((p) => p.id !== id);
+      if (list.length) { setRelated(list.slice(0, 5)); return; }
+      // Fallback: no backend "similar" results → same-category listing.
+      if (!product.category) return;
+      getProducts({ category: product.category, ...loc }).then((cat) => {
+        if (!cancelled) setRelated(cat.filter((p) => p.id !== id).slice(0, 5));
+      });
     });
     return () => { cancelled = true; };
-  }, [product?.category, id]);
+  }, [product, id, coords]);
 
   if (loading && !product) return <Shell><Loading /></Shell>;
   if (!product) return <Shell><NotFound /></Shell>;
