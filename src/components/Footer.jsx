@@ -83,9 +83,9 @@ export default function Footer() {
             </p>
 
             <div className="mt-6 space-y-3 text-[13px] text-white/72">
-              <a href="mailto:info@zipbasket.in" className="flex items-center gap-2.5 hover:text-accent-warm">
+              <a href="mailto:info@khetanmart.com" className="flex items-center gap-2.5 hover:text-accent-warm">
                 <Mail size={15} strokeWidth={2.2} className="text-accent-warm" />
-                info@zipbasket.in
+                info@khetanmart.com
               </a>
             </div>
           </div>

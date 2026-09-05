@@ -8,14 +8,14 @@ export default function Logo({ href = '/', size = 'md', white = false }) {
   return (
     <Link href={href} className="flex items-center gap-3">
       <img
-        src="/zipbasket-z-italic.svg"
-        alt="Zip Basket"
+        src="/khetan-mart-logo.png"
+        alt="Khetan Mart"
         width={40}
         height={40}
-        className={`${mark} rounded-xl`}
+        className={`${mark} rounded-xl object-cover`}
       />
       <span className={`font-serif font-bold ${text} tracking-tight ${white ? 'text-white' : 'text-ink'}`}>
-        Zip<span className={white ? 'text-accent-warm' : 'text-primary'}>Basket</span>
+        Khetan<span className={white ? 'text-accent-warm' : 'text-primary'}> Mart</span>
       </span>
     </Link>
   );

@@ -64,7 +64,7 @@ export default function FaqPage() {
   return (
     <Shell>
       <main className="max-w-[880px] mx-auto px-4 sm:px-8 py-6 sm:py-8 sm:py-12">
-        <span className="text-[11.5px] font-extrabold tracking-widest uppercase text-primary inline-flex items-center gap-2 before:content-[''] before:w-4 before:h-[1.5px] before:bg-primary">ZipBasket</span>
+        <span className="text-[11.5px] font-extrabold tracking-widest uppercase text-primary inline-flex items-center gap-2 before:content-[''] before:w-4 before:h-[1.5px] before:bg-primary">Khetan Mart</span>
         <h1 className="font-serif font-semibold text-[42px] tracking-tight leading-tight mt-2">Frequently asked questions</h1>
         <p className="text-ink-3 mt-2">Everything about orders, delivery, payments and support — in one place.</p>
 
@@ -89,7 +89,7 @@ export default function FaqPage() {
 
         <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-12">
           Still stuck? Reach us at{' '}
-          <a href="mailto:info@zipbasket.in" className="text-primary font-bold">info@zipbasket.in</a>{' '}
+          <a href="mailto:info@khetanmart.com" className="text-primary font-bold">info@khetanmart.com</a>{' '}
           or open a ticket from <Link href="/help-support" className="text-primary font-bold">Help &amp; Support</Link>.
         </p>
       </main>

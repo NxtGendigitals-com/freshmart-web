@@ -12,8 +12,8 @@ export default function RefundPolicy() {
       <p className="text-[14px] text-ink-3 mt-2">Last updated: 2 July 2026</p>
 
       <p className={P}>
-        This Refund &amp; Cancellation Policy explains how Khethan Foods (&ldquo;ZipBasket&rdquo;, &ldquo;we&rdquo;,
-        &ldquo;our&rdquo;, or &ldquo;us&rdquo;) handles cancellations, returns, and refunds for orders placed through the ZipBasket website,
+        This Refund &amp; Cancellation Policy explains how Khethan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;,
+        &ldquo;our&rdquo;, or &ldquo;us&rdquo;) handles cancellations, returns, and refunds for orders placed through the Khetan Mart website,
         mobile application, and related services (together, the &ldquo;Platform&rdquo;). Because we deliver fresh groceries and perishable
         goods, some conditions apply to keep the process fair for everyone.
       </p>
@@ -36,7 +36,7 @@ export default function RefundPolicy() {
         As we deal in fresh and perishable groceries, we are generally unable to accept returns once an order has been delivered. However,
         your satisfaction matters to us. If you receive an item that is damaged, spoiled, expired, incorrect, or missing, please report it to
         our support team within <strong>24 hours</strong> of delivery, ideally with a photograph. After verification, we will offer a
-        suitable resolution, which may include a replacement, a refund, or credit to your ZipBasket account.
+        suitable resolution, which may include a replacement, a refund, or credit to your Khetan Mart account.
       </p>
       <ul className={UL}>
         <li>Items must be reported in the condition in which they were received.</li>
@@ -63,7 +63,7 @@ export default function RefundPolicy() {
       <h2 className={H2}>5. Contact</h2>
       <p className={P}>
         For any refund or cancellation request, please contact us at{' '}
-        <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a> or through the Help &amp; Support
+        <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a> or through the Help &amp; Support
         section in the app. We aim to acknowledge requests within 24 hours.
       </p>
     </main>

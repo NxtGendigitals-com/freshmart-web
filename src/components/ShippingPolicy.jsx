@@ -12,8 +12,8 @@ export default function ShippingPolicy() {
       <p className="text-[14px] text-ink-3 mt-2">Last updated: 2 July 2026</p>
 
       <p className={P}>
-        This Shipping &amp; Delivery Policy explains how Khethan Foods (&ldquo;ZipBasket&rdquo;, &ldquo;we&rdquo;,
-        &ldquo;our&rdquo;, or &ldquo;us&rdquo;) delivers orders placed through the ZipBasket website, mobile application, and related services
+        This Shipping &amp; Delivery Policy explains how Khethan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;,
+        &ldquo;our&rdquo;, or &ldquo;us&rdquo;) delivers orders placed through the Khetan Mart website, mobile application, and related services
         (together, the &ldquo;Platform&rdquo;). We deliver fresh groceries and daily essentials from nearby partners to your door.
       </p>
 
@@ -56,7 +56,7 @@ export default function ShippingPolicy() {
       <h2 className={H2}>6. Contact</h2>
       <p className={P}>
         For any questions about shipping or delivery, please contact us at{' '}
-        <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a> or through the Help &amp; Support
+        <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a> or through the Help &amp; Support
         section in the app.
       </p>
     </main>

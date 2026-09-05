@@ -313,7 +313,7 @@ export default function CheckoutPage() {
             <button onClick={placeOrder} disabled={busy} className="btn-shadow mt-5 h-[54px] w-full rounded-[13px] bg-primary text-white! font-extrabold flex items-center justify-center gap-2.5 disabled:opacity-60">
               {busy ? 'Placing order…' : <>Place order · ₹{total} <ArrowRight size={16} strokeWidth={2.6} /></>}
             </button>
-            <p className="text-[11.5px] text-ink-4 leading-[1.5] mt-3 text-center">By placing this order you agree to ZipBasket's <Link href="/terms" className="underline">Terms</Link>.</p>
+            <p className="text-[11.5px] text-ink-4 leading-[1.5] mt-3 text-center">By placing this order you agree to Khetan Mart's <Link href="/terms" className="underline">Terms</Link>.</p>
           </aside>
         </div>
       </main>

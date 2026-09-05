@@ -1,6 +1,6 @@
-# FreshMart Web (ZipBasket)
+# FreshMart Web (Khetan Mart)
 
-The customer-facing web storefront for **ZipBasket** — a 10-minute grocery delivery service. Built with the Next.js App Router, it mirrors the mobile app's shopping flow: browse produce from nearby farms, build a cart, check serviceability, and place COD / PhonePe orders with live order tracking.
+The customer-facing web storefront for **Khetan Mart** — a 10-minute grocery delivery service. Built with the Next.js App Router, it mirrors the mobile app's shopping flow: browse produce from nearby farms, build a cart, check serviceability, and place COD / PhonePe orders with live order tracking.
 
 > **Heads up:** this repo pins a build of Next.js with breaking changes from what you may know. Read the relevant guide in `node_modules/next/dist/docs/` before writing code, and see `AGENTS.md`.
 

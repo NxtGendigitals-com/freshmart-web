@@ -2,8 +2,8 @@ import Shell from '@/components/Shell';
 import TermsAndConditions from '@/components/TermsAndConditions';
 
 export const metadata = {
-  title: 'Terms & Conditions · ZipBasket',
-  description: 'The terms and conditions governing your use of the ZipBasket platform and services.',
+  title: 'Terms & Conditions · Khetan Mart',
+  description: 'The terms and conditions governing your use of the Khetan Mart platform and services.',
 };
 
 export default function TermsPage() {

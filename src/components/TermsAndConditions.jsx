@@ -20,7 +20,7 @@ export default function TermsAndConditions() {
       <p className={P}>
         This document is published in accordance with the provisions of Rule 3(1) of the Information Technology (Intermediaries Guidelines)
         Rules, 2011 that require publishing the rules and regulations, privacy policy, and Terms of Use for access or usage of the domain
-        name <a href="https://zipbasket.in/" className="text-primary font-semibold">https://zipbasket.in/</a> (the &ldquo;Website&rdquo;),
+        name <a href="https://khetanmart.com/" className="text-primary font-semibold">https://khetanmart.com/</a> (the &ldquo;Website&rdquo;),
         including the related mobile site and mobile application (hereinafter referred to as the &ldquo;Platform&rdquo;).
       </p>
       <p className={P}>
@@ -121,7 +121,7 @@ export default function TermsAndConditions() {
       <ul className={UL}>
         <li><strong>Platform Owner:</strong> Khetan Foods</li>
         <li><strong>Registered address:</strong> India</li>
-        <li><strong>Email:</strong> <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a></li>
+        <li><strong>Email:</strong> <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a></li>
         <li><strong>Support:</strong> via the Help &amp; Support section in the app</li>
       </ul>
     </main>

@@ -199,7 +199,7 @@ export default function ProfilePage() {
                 Sign out
               </button>
 
-              <p className="text-center text-[11.5px] text-ink-4">ZipBasket v1.0.0</p>
+              <p className="text-center text-[11.5px] text-ink-4">Khetan Mart v1.0.0</p>
             </div>
 
             {/* ══════════════════════════════════════

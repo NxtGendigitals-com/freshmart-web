@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
       <p className={P}>
         This Privacy Policy describes how Khetan Foods and its affiliates (collectively &ldquo;Khetan Foods, we, our, us&rdquo;) collect,
         use, share, protect or otherwise process your information/personal data through our website{' '}
-        <a href="https://zipbasket.in/" className="text-primary font-semibold">https://zipbasket.in/</a> (hereinafter referred to as the
+        <a href="https://khetanmart.com/" className="text-primary font-semibold">https://khetanmart.com/</a> (hereinafter referred to as the
         &ldquo;Platform&rdquo;). Please note that you may be able to browse certain sections of the Platform without registering with us.
         We do not offer any product/service under this Platform outside India and your personal data will primarily be stored and processed
         in India. By visiting this Platform, providing your information or availing any product/service offered on the Platform, you
@@ -123,8 +123,8 @@ export default function PrivacyPolicy() {
       <ul className={UL}>
         <li><strong>Data Fiduciary:</strong> Khetan Foods</li>
         <li><strong>Registered address:</strong> India</li>
-        <li><strong>Grievance Officer:</strong> The Grievance Officer, ZipBasket</li>
-        <li><strong>Email:</strong> <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a></li>
+        <li><strong>Grievance Officer:</strong> The Grievance Officer, Khetan Mart</li>
+        <li><strong>Email:</strong> <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a></li>
         <li><strong>Support:</strong> via the Help &amp; Support section in the app</li>
       </ul>
     </main>

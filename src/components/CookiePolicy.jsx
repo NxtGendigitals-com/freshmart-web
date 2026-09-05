@@ -12,8 +12,8 @@ export default function CookiePolicy() {
       <p className="text-[14px] text-ink-3 mt-2">Last updated: 2 July 2026</p>
 
       <p className={P}>
-        This Cookie Policy explains how Khethan Foods (&ldquo;ZipBasket&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
-        &ldquo;us&rdquo;) uses cookies and similar technologies when you visit or use the ZipBasket website, mobile application, and related
+        This Cookie Policy explains how Khethan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
+        &ldquo;us&rdquo;) uses cookies and similar technologies when you visit or use the Khetan Mart website, mobile application, and related
         services (together, the &ldquo;Platform&rdquo;). It should be read together with our{' '}
         <a href="/privacy-policy" className="text-primary font-semibold">Privacy Policy</a>. By continuing to use the Platform, you consent
         to our use of cookies as described in this Policy, except where your consent is required by law for non-essential cookies.
@@ -80,7 +80,7 @@ export default function CookiePolicy() {
       <h2 className={H2}>7. Contact</h2>
       <p className={P}>
         If you have any questions about this Cookie Policy, please contact us at{' '}
-        <a href="mailto:info@zipbasket.in" className="text-primary font-semibold">info@zipbasket.in</a> or through the Help &amp; Support
+        <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a> or through the Help &amp; Support
         section in the app.
       </p>
     </main>

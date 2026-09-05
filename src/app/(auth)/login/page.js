@@ -131,7 +131,7 @@ export default function LoginPage() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 border border-white/20 rounded-full text-[11px] font-bold tracking-widest uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-warm" />
-                {mode === 'login' ? 'Welcome back' : 'Welcome to ZipBasket'}
+                {mode === 'login' ? 'Welcome back' : 'Welcome to Khetan Mart'}
               </div>
               <h1 className="font-serif font-medium text-[54px] leading-[1.02] tracking-tight mt-4.5 mb-4 max-w-[480px]">
                 {mode === 'login'
@@ -147,7 +147,7 @@ export default function LoginPage() {
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
               <div className="flex items-baseline justify-between mb-3.5">
-                <span className="text-[11px] font-extrabold tracking-widest uppercase text-accent-warm">ZipBasket+ benefits</span>
+                <span className="text-[11px] font-extrabold tracking-widest uppercase text-accent-warm">Khetan Mart+ benefits</span>
                 <span className="font-mono text-[11px] opacity-60">₹0/mo · 30-day trial</span>
               </div>
               <ul className="flex flex-col gap-3">
@@ -374,7 +374,7 @@ export default function LoginPage() {
             )}
 
             <div className="mt-auto pt-6 text-[11.5px] text-ink-4 leading-[1.55]">
-              By continuing you agree to ZipBasket&apos;s <a href="#" className="underline underline-offset-[3px] text-ink-3">Terms of Service</a> and <a href="#" className="underline underline-offset-[3px] text-ink-3">Privacy Policy</a>. We&apos;ll occasionally text you about your orders — never spam.
+              By continuing you agree to Khetan Mart&apos;s <a href="#" className="underline underline-offset-[3px] text-ink-3">Terms of Service</a> and <a href="#" className="underline underline-offset-[3px] text-ink-3">Privacy Policy</a>. We&apos;ll occasionally text you about your orders — never spam.
             </div>
           </section>
         </div>
