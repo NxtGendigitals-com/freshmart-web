@@ -6,6 +6,7 @@ import { use, useState } from 'react';
 import { ArrowLeft, Check, Star, Truck } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { api } from '@/lib/api';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 const QUICK_TAGS = [
   'Came on time', 'Picked fresh', 'Well packed', 'Polite rider', 'Cold-chain intact', 'Will reorder',
@@ -40,7 +41,7 @@ export default function RateOrderPage({ params }) {
       });
       setDone(true);
       setTimeout(() => router.push(`/orders/${id}`), 1200);
-    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+    } catch (e) { setErr(friendlyMessage(e)); } finally { setBusy(false); }
   }
 
   if (done) {

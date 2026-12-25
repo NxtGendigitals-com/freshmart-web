@@ -9,7 +9,7 @@ export default function RefundPolicy() {
   return (
     <main className="max-w-[800px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
       <h1 className="text-[32px] sm:text-[38px] font-bold text-ink tracking-tight">Refund &amp; Cancellation Policy</h1>
-      <p className="text-[14px] text-ink-3 mt-2">Last updated: 2 July 2026</p>
+      <p className="text-[14px] text-ink-3 mt-2">Last updated: 25 December 2026</p>
 
       <p className={P}>
         This Refund &amp; Cancellation Policy explains how Khethan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;,
@@ -20,10 +20,10 @@ export default function RefundPolicy() {
 
       <h2 className={H2}>1. Order Cancellation</h2>
       <p className={P}>
-        You may cancel an order before it has been packed or dispatched, at no charge, from the Orders section of the app or by contacting
-        our support team. Once an order has been packed or handed to a delivery partner, it may no longer be possible to cancel it. Given the
-        quick nature of our delivery service, the window to cancel is short, and we encourage you to review your cart before placing an
-        order.
+        You may cancel an order at no charge from the order screen at any time until a store accepts it, and for{' '}
+        <strong>60 seconds</strong> after a store accepts it. After that the store has started preparing your order and it can no longer be
+        cancelled. The window is short because we deliver quickly, so please review your cart before placing an order. If you cancel a
+        prepaid order in this time, you will receive a full refund.
       </p>
       <p className={P}>
         We reserve the right to cancel an order in certain situations, including where an item is out of stock, where the delivery address is

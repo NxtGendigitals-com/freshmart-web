@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ArrowLeft, MessageCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { submitQuery } from '@/lib/support';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 const TOPICS = [
   { id: 'order',     l: 'Order issue',     d: 'Missing, wrong or damaged item' },
@@ -40,7 +41,7 @@ export default function NewTicketPage() {
       const res = await submitQuery({ message });
       const newId = res?._id || res?.query?._id;
       router.push(newId ? `/help-support/${newId}` : '/help-support');
-    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+    } catch (e) { setErr(friendlyMessage(e)); } finally { setBusy(false); }
   }
 
   return (

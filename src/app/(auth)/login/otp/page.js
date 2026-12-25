@@ -7,6 +7,7 @@ import Logo from '@/components/Logo';
 import { sendOtp as apiSendOtp, verifyOtp as apiVerifyOtp } from '@/lib/auth';
 import { useAppDispatch } from '@/redux/hooks';
 import { fetchMe, setCredentials } from '@/redux/slices/authSlice';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 const LEN = 6;
 
@@ -54,12 +55,12 @@ function OtpInner() {
       dispatch(setCredentials(res));
       dispatch(fetchMe());
       router.push('/');
-    } catch (e) { setError(e.message); } finally { setLoading(false); }
+    } catch (e) { setError(friendlyMessage(e)); } finally { setLoading(false); }
   }
 
   async function resend() {
     if (seconds > 0) return;
-    try { await apiSendOtp(phone); setSeconds(45); } catch (e) { setError(e.message); }
+    try { await apiSendOtp(phone); setSeconds(45); } catch (e) { setError(friendlyMessage(e)); }
   }
 
   return (

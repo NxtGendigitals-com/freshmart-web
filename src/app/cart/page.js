@@ -6,13 +6,14 @@ import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { removeItem, updateQty, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
 import { productImageFor } from '@/lib/categoryAssets';
+import { rupees, useDeliveryFee } from '@/lib/deliveryFee';
 
 export default function CartPage() {
   const items = useAppSelector(selectCartItems);
   const subtotal = useAppSelector(selectCartSubtotal);
   const dispatch = useAppDispatch();
-  const delivery = subtotal >= 399 || subtotal === 0 ? 0 : 29;
-  const total = subtotal + delivery;
+  const delivery = useDeliveryFee(subtotal);
+  const total = subtotal + (delivery ?? 0);
 
   return (
     <Shell>
@@ -64,10 +65,10 @@ export default function CartPage() {
               <h3 className="font-serif font-semibold text-[22px] mb-4">Order summary</h3>
               <div className="space-y-3 text-[14px]">
                 <Row k="Subtotal" v={`₹${subtotal}`} />
-                <Row k="Delivery" v={delivery === 0 ? <span className="text-primary font-bold">FREE</span> : `₹${delivery}`} />
+                <Row k="Delivery" v={delivery === null ? '…' : delivery === 0 ? <span className="text-primary font-bold">FREE</span> : rupees(delivery)} />
                 <div className="border-t border-line pt-3 flex justify-between">
                   <span className="font-bold">Total</span>
-                  <span className="font-serif font-bold text-[24px]">₹{total}</span>
+                  <span className="font-serif font-bold text-[24px]">{rupees(total)}</span>
                 </div>
               </div>
               <Link href="/checkout" className="btn-shadow mt-5 h-[54px] w-full rounded-[13px] bg-primary text-white! font-extrabold flex items-center justify-center gap-2.5">

@@ -6,12 +6,15 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Home, MapPin, Wallet, X } from 'lucide-react';
 import Shell, { PageHeader } from '@/components/Shell';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { clearCart, lineQty, selectCartItems, selectCartSubtotal } from '@/redux/slices/cartSlice';
+import { clearCart, lineQty, selectCartItems } from '@/redux/slices/cartSlice';
 import { setActiveAddressId } from '@/redux/slices/locationSlice';
 import { getAddresses } from '@/lib/users';
-import { cancelOrder, checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
+import { checkStock, confirmCod, createPaymentOrder, placeOrder as apiPlaceOrder, validateCoupon } from '@/lib/orders';
+import CancelOrder from '@/components/CancelOrder';
 import { useActiveOrder } from '@/lib/activeOrderContext';
+import { rupees, useDeliveryFee } from '@/lib/deliveryFee';
 import { deriveStatus, statusLabel } from '@/lib/orderStatus';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 // UPI/PhonePe is built end-to-end but gated: it only appears when the flag is on
 // AND the backend gateway has PhonePe keys configured. Off by default → COD only.
@@ -20,7 +23,7 @@ const UPI_ENABLED = process.env.NEXT_PUBLIC_PAYMENTS_UPI_ENABLED === 'true';
 // Payment ids must match the backend enum: 'upi' | 'cod'. (Card is not yet
 // supported server-side, so it is intentionally not offered here.)
 const PAYMENTS = [
-  UPI_ENABLED && { id: 'upi', label: 'PhonePe / UPI', sub: 'Pay via UPI app', ic: <Wallet size={18} /> },
+  UPI_ENABLED && { id: 'upi', label: 'Pay online', sub: 'UPI, card or net banking via PhonePe', ic: <Wallet size={18} /> },
   { id: 'cod', label: 'Cash on delivery', sub: 'Pay the rider in cash', ic: <Home size={18} /> },
 ].filter(Boolean);
 
@@ -31,9 +34,10 @@ export default function CheckoutPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const items = useAppSelector(selectCartItems);
-  const subtotal = useAppSelector(selectCartSubtotal);
+  // Exact to the paisa, like the server: this is the amount PhonePe will show.
+  const subtotal = Math.round(items.reduce((n, i) => n + lineQty(i) * (i.price || 0), 0) * 100) / 100;
   const activeAddressId = useAppSelector((s) => s.location.activeAddressId);
-  const { activeOrder, cancelDeadline, refresh: refreshActiveOrder } = useActiveOrder();
+  const { activeOrder, refresh: refreshActiveOrder } = useActiveOrder();
 
   const [addresses, setAddresses] = useState([]);
   const [pay,  setPay]  = useState(UPI_ENABLED ? 'upi' : 'cod');
@@ -66,8 +70,8 @@ export default function CheckoutPage() {
 
   const activeAddr = addresses.find((a) => (a._id || a.id) === activeAddressId) ?? addresses[0] ?? null;
 
-  const delivery = subtotal >= 399 ? 0 : 29;
-  const total = Math.max(0, subtotal + delivery - discount);
+  const delivery = useDeliveryFee(subtotal);
+  const total = Math.max(0, Math.round((subtotal + (delivery ?? 0) - discount) * 100) / 100);
 
   async function applyCoupon() {
     setCouponMsg('');
@@ -77,7 +81,7 @@ export default function CheckoutPage() {
       const d = res?.discountAmount ?? res?.discount ?? res?.amount ?? 0;
       setDiscount(d);
       setCouponMsg(d > 0 ? `Applied — saving ₹${d}` : 'Coupon accepted');
-    } catch (e) { setDiscount(0); setCouponMsg(e.message || 'Invalid code'); }
+    } catch (e) { setDiscount(0); setCouponMsg(friendlyMessage(e, 'Could not apply this code. Please try again.')); }
   }
 
   async function placeOrder() {
@@ -104,11 +108,9 @@ export default function CheckoutPage() {
         label: activeAddr.label || undefined,
       };
       // Pre-check serviceability so we fail before opening a payment.
-      let stockRes;
-      try { stockRes = await checkStock(cartItems, deliveryAddress); }
-      catch (e) { throw new Error(e.message || 'Some items are out of stock'); }
+      const stockRes = await checkStock(cartItems, deliveryAddress);
       if (stockRes && stockRes.serviceable === false) {
-        throw new Error(stockRes.reason || 'Not serviceable in your area');
+        throw new Error(stockRes.reason || 'items_unavailable_nearby');
       }
 
       const order = await apiPlaceOrder({
@@ -117,11 +119,8 @@ export default function CheckoutPage() {
         couponCode: promo || undefined,
         items: cartItems,
       });
-      // The backend returns the canonical id and total. Use them — never a
-      // client-side estimate — so the charged amount matches the placed order.
       const orderId = order?.orderId || order?._id;
       if (!orderId) throw new Error('Could not create the order. Please try again.');
-      const serverTotal = order?.totalAmount ?? total;
 
       if (pay === 'cod') {
         // COD confirm triggers backend vendor routing. Enter the live finding
@@ -135,28 +134,23 @@ export default function CheckoutPage() {
         return;
       }
 
-      // UPI: hand off to PhonePe. redirectUrl brings the user back to our
-      // status page; callbackUrl is the gateway's server-to-server webhook.
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const payRes = await createPaymentOrder({
-        orderId,
-        amount: serverTotal,
-        redirectUrl: `${origin}/payment/status?orderId=${orderId}&total=${serverTotal}`,
-        // Route the payment webhook through our own origin (Next proxies it to
-        // the backend), so the backend address isn't exposed to the client.
-        callbackUrl: `${origin}/api/payments/callback`,
-      });
-      dispatch(clearCart());
-      const payUrl = payRes?.paymentUrl || payRes?.redirectUrl;
-      if (payUrl) { window.location.href = payUrl; return; }
-      // No hosted page returned — fall back to polling by transaction id.
-      const txnId = payRes?.merchantTransactionId || payRes?.txnId;
-      router.push(`/payment/status?txnId=${txnId}&orderId=${orderId}&total=${serverTotal}`);
+      // UPI: hand off to PhonePe, which brings the user back to /payment/status.
+      // The cart is only cleared there, once the payment has gone through.
+      const payRes = await createPaymentOrder(orderId);
+      if (payRes?.paymentUrl) { window.location.href = payRes.paymentUrl; return; }
+      router.push(`/payment/status?${new URLSearchParams({ orderId, txnId: payRes.merchantTransactionId })}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(friendlyMessage(e, 'Could not place your order. Please try again.'));
       setFlow('form');
     } finally { setBusy(false); }
   }
+
+  // Pressing Back on the PhonePe page can restore this one frozen mid-"placing".
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) { setBusy(false); setFlow('form'); } };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   // Drive the finding flow off the global active-order engine: advance to the
   // success page only once a rider is assigned; if the order object disappears
@@ -182,22 +176,11 @@ export default function CheckoutPage() {
     return () => clearTimeout(t);
   }, [flow]);
 
-  async function cancelWhileFinding() {
-    if (!placedId) return;
-    try { await cancelOrder(placedId, 'customer_cancelled'); } catch {}
-    refreshActiveOrder();
-    setFlow('form');
-    router.push('/');
-  }
-
   /* ── Live finding / placing screen ── */
   if (flow === 'placing' || flow === 'finding') {
     const mine = activeOrder && activeOrder._id === placedId ? activeOrder : null;
     const derived = mine ? deriveStatus(mine) : 'finding_vendor';
     const label = flow === 'placing' ? 'Placing your order…' : statusLabel(derived);
-    // Cancel is allowed during the finding phase; the backend enforces the
-    // exact window, so we don't recompute time-left during render.
-    const canCancel = flow === 'finding' && Boolean(cancelDeadline);
     return (
       <Shell>
         <main className="max-w-[560px] mx-auto px-4 sm:px-8 py-20 text-center">
@@ -209,11 +192,7 @@ export default function CheckoutPage() {
               : 'Sending your order to the nearest store. This usually takes a few seconds.'}
           </p>
           {placedId && <p className="text-[12.5px] text-ink-4 mt-4 font-mono">Order #{placedId.slice(-6).toUpperCase()}</p>}
-          {canCancel && (
-            <button onClick={cancelWhileFinding} className="mt-8 h-12 px-6 rounded-[13px] border-[1.5px] border-line bg-white text-accent font-extrabold text-[13px] inline-flex items-center justify-center gap-2 mx-auto">
-              <X size={15} /> Cancel order
-            </button>
-          )}
+          {flow === 'finding' && mine && <CancelOrder order={mine} onChange={refreshActiveOrder} className="mt-8" />}
         </main>
       </Shell>
     );
@@ -295,23 +274,23 @@ export default function CheckoutPage() {
             <div className="divide-y divide-line">
               {items.map((i) => (
                 <div key={i.productId} className="py-2.5 flex items-center justify-between text-[13.5px]">
-                  <span className="truncate pr-3">{i.em} {i.name} <span className="text-ink-3">× {i.qty}</span></span>
-                  <span className="font-semibold">₹{i.qty * i.price}</span>
+                  <span className="truncate pr-3">{i.em} {i.name} <span className="text-ink-3">× {i.weight?.label || i.qty}</span></span>
+                  <span className="font-semibold">{rupees(Math.round(lineQty(i) * i.price * 100) / 100)}</span>
                 </div>
               ))}
             </div>
             <div className="border-t border-line mt-3 pt-3 space-y-2 text-[14px]">
-              <Row k="Subtotal" v={`₹${subtotal}`} />
-              <Row k="Delivery" v={delivery === 0 ? <span className="text-primary font-bold">FREE</span> : `₹${delivery}`} />
+              <Row k="Subtotal" v={rupees(subtotal)} />
+              <Row k="Delivery" v={delivery === null ? '…' : delivery === 0 ? <span className="text-primary font-bold">FREE</span> : rupees(delivery)} />
               {discount > 0 && <Row k={`Coupon ${promo}`} v={<span className="text-primary font-bold">−₹{discount}</span>} />}
               <div className="border-t border-line pt-3 flex justify-between">
                 <span className="font-bold">Total</span>
-                <span className="font-serif font-bold text-[24px]">₹{total}</span>
+                <span className="font-serif font-bold text-[24px]">{rupees(total)}</span>
               </div>
             </div>
             {err && <p className="text-red-600 text-[12.5px] mt-3">{err}</p>}
             <button onClick={placeOrder} disabled={busy} className="btn-shadow mt-5 h-[54px] w-full rounded-[13px] bg-primary text-white! font-extrabold flex items-center justify-center gap-2.5 disabled:opacity-60">
-              {busy ? 'Placing order…' : <>Place order · ₹{total} <ArrowRight size={16} strokeWidth={2.6} /></>}
+              {busy ? 'Placing order…' : <>Place order · {rupees(total)} <ArrowRight size={16} strokeWidth={2.6} /></>}
             </button>
             <p className="text-[11.5px] text-ink-4 leading-[1.5] mt-3 text-center">By placing this order you agree to Khetan Mart's <Link href="/terms" className="underline">Terms</Link>.</p>
           </aside>

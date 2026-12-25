@@ -8,6 +8,7 @@ import Shell from '@/components/Shell';
 import { api } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setUser } from '@/redux/slices/authSlice';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 export default function ProfileEditPage() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function ProfileEditPage() {
       dispatch(setUser({ ...user, name, ...(res?.user || {}) }));
       setMsg('Saved');
       setTimeout(() => router.push('/profile'), 700);
-    } catch (e) { setErr(e.message); } finally { setSaving(false); }
+    } catch (e) { setErr(friendlyMessage(e)); } finally { setSaving(false); }
   }
 
   return (

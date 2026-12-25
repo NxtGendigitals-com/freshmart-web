@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { KeyRound, Phone, Truck } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { api } from '@/lib/api';
-import { getOrder } from '@/lib/orders';
+import CancelOrder, { RefundNote } from '@/components/CancelOrder';
+import { useLiveOrder } from '@/lib/useLiveOrder';
 import { getSocket } from '@/lib/socket';
 import { STEP_DEFS, deriveStatus, statusLabel, stepProgress } from '@/lib/orderStatus';
 
@@ -17,18 +18,13 @@ function buildSteps(order) {
 
 export default function TrackPage({ params }) {
   const { id } = use(params);
-  const [order, setOrder] = useState(null);
-  const [loaded, setLoaded] = useState(false);
+  const { order, loaded, refresh } = useLiveOrder(id);
   const [liveStatus, setLiveStatus] = useState(null);
   const [otp, setOtp] = useState(null);
 
-  // Initial order fetch + persisted delivery OTP.
+  // Persisted delivery OTP.
   useEffect(() => {
     let cancelled = false;
-    getOrder(id)
-      .then((o) => { if (!cancelled) { setOrder(o); setLiveStatus(o?.status ?? null); } })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setLoaded(true); });
     api.get('/api/delivery/customer/active-otps')
       .then((d) => { if (!cancelled) setOtp(d?.otps?.[id]?.deliveryOtp ?? null); })
       .catch(() => {});
@@ -66,8 +62,11 @@ export default function TrackPage({ params }) {
   return (
     <Shell>
       <main className="max-w-[880px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
-        <Link href={`/orders/${id}`} className="text-[13px] text-ink-3 hover:text-primary">← Order {id}</Link>
+        <Link href={`/orders/${id}`} className="text-[13px] text-ink-3 hover:text-primary">← Order #{id.slice(-6).toUpperCase()}</Link>
         <h1 className="font-serif font-semibold text-[36px] tracking-tight mt-2">Order status</h1>
+
+        {/* First on the page: there may be only seconds left to use it. */}
+        {!cancelled && <CancelOrder order={order} onChange={refresh} className="mt-6" />}
 
         {loaded && !order ? (
           <div className="mt-6 bg-white border border-line rounded-[24px] p-12 text-center">
@@ -84,6 +83,7 @@ export default function TrackPage({ params }) {
             {cancelled ? (
               <div className="bg-[#FFEBE6] text-accent rounded-[12px] px-4 py-3 text-[13.5px] font-semibold">
                 {statusLabel(status)}
+                <RefundNote order={merged} />
               </div>
             ) : (
               <ol className="space-y-3.5">

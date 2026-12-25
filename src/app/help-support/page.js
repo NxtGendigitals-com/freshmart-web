@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronRight, HelpCircle, MessageCircle, Send } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { getMyQueries, submitQuery } from '@/lib/support';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 function relTime(iso) {
   if (!iso) return '';
@@ -46,7 +47,7 @@ export default function HelpSupportPage() {
         setQueries(prev => [newQuery, ...prev]);
       }
     } catch (err) {
-      setError(err?.message ?? 'Failed to send — please try again');
+      setError(friendlyMessage(err, 'Could not send your message. Please try again.'));
     } finally { setSubmitting(false); }
   }
 

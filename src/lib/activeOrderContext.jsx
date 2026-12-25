@@ -5,11 +5,12 @@ import { useSelector } from 'react-redux';
 import { api } from './api';
 import { getSocket } from './socket';
 import { deriveStatus, TERMINAL_STATUSES } from './orderStatus';
+import { friendlyText } from '@/lib/friendlyError';
 
 /**
  * Global active-order engine — the web mirror of the app's `activeOrderContext`.
  * It keeps the current live order in sync app-wide (source of truth =
- * `/api/orders/active`), tracks the delivery OTP / cancel window / rider
+ * `/api/orders/active`), tracks the delivery OTP / rider
  * location over socket, self-heals via foreground revalidation + a short poll
  * while "finding", and surfaces a global "couldn't place / cancelled" popup —
  * including the case where the tab was closed during the finding window.
@@ -19,7 +20,6 @@ const ActiveOrderContext = createContext({
   loading: false,
   refresh: async () => null,
   deliveryOtp: null,
-  cancelDeadline: null,
   riderLocation: null,
 });
 
@@ -33,7 +33,6 @@ export function ActiveOrderProvider({ children }) {
   const [activeOrder, setActiveOrder]     = useState(null);
   const [loading, setLoading]             = useState(false);
   const [deliveryOtp, setDeliveryOtp]     = useState(null);
-  const [cancelDeadline, setCancelDeadline] = useState(null);
   const [riderLocation, setRiderLocation] = useState(null);
   const [cancelledMsg, setCancelledMsg]   = useState('');
   const [cancelledId, setCancelledId]     = useState(null);
@@ -77,7 +76,9 @@ export function ActiveOrderProvider({ children }) {
 
   const refreshDebounced = useCallback(() => {
     if (debounceRef.current) return;
-    debounceRef.current = setTimeout(() => { debounceRef.current = null; refresh(); }, 800);
+    // Wait out refresh()'s throttle, or this refetch would be silently skipped.
+    const wait = Math.max(800, lastRefreshRef.current + 2050 - Date.now());
+    debounceRef.current = setTimeout(() => { debounceRef.current = null; refresh(); }, wait);
   }, [refresh]);
 
   // If the newest order was auto-cancelled (no store/rider accepted) very
@@ -121,7 +122,7 @@ export function ActiveOrderProvider({ children }) {
   /* ── Socket wiring — (re)runs on auth change ───────────────────────────── */
   useEffect(() => {
     if (!token) {
-      setActiveOrder(null); setDeliveryOtp(null); setCancelDeadline(null); setRiderLocation(null);
+      setActiveOrder(null); setDeliveryOtp(null); setRiderLocation(null);
       orderIdRef.current = null;
       return;
     }
@@ -142,15 +143,14 @@ export function ActiveOrderProvider({ children }) {
 
     const onStatus = (data = {}) => {
       if (!mounted) return;
-      if (data.cancelDeadline) setCancelDeadline(data.cancelDeadline);
       // Sub-order-level events carry subOrderId — don't treat as parent status.
       if (data.subOrderId) { refreshDebounced(); return; }
       if (TERMINAL_STATUSES.has(data.status)) {
         if (data.status !== 'delivered') {
           setCancelledId(data.orderId || orderIdRef.current);
-          setCancelledMsg(data.message || '');
+          setCancelledMsg(friendlyText(data.message));
         }
-        setActiveOrder(null); setDeliveryOtp(null); setCancelDeadline(null); setRiderLocation(null);
+        setActiveOrder(null); setDeliveryOtp(null); setRiderLocation(null);
         orderIdRef.current = null;
       } else {
         setActiveOrder((prev) => (prev ? { ...prev, status: data.status } : prev));
@@ -202,8 +202,8 @@ export function ActiveOrderProvider({ children }) {
   const cancelledShort = (cancelledId || '').slice(-6).toUpperCase();
 
   const value = useMemo(
-    () => ({ activeOrder, loading, refresh, deliveryOtp, cancelDeadline, riderLocation }),
-    [activeOrder, loading, refresh, deliveryOtp, cancelDeadline, riderLocation],
+    () => ({ activeOrder, loading, refresh, deliveryOtp, riderLocation }),
+    [activeOrder, loading, refresh, deliveryOtp, riderLocation],
   );
 
   return (

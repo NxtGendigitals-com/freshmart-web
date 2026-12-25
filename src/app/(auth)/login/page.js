@@ -8,6 +8,7 @@ import Logo from '@/components/Logo';
 import { sendOtp as apiSendOtp, verifyOtp as apiVerifyOtp, registerUser as apiRegister } from '@/lib/auth';
 import { useAppDispatch } from '@/redux/hooks';
 import { fetchMe, setCredentials } from '@/redux/slices/authSlice';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,7 +49,7 @@ export default function LoginPage() {
     try {
       await apiSendOtp(phone);
       setOtpSent(true);
-    } catch (e) { setError(e.message); } finally { setLoading(false); }
+    } catch (e) { setError(friendlyMessage(e)); } finally { setLoading(false); }
   }
 
   async function verifyOtpLogin() {
@@ -59,7 +60,7 @@ export default function LoginPage() {
       dispatch(setCredentials(res));
       dispatch(fetchMe());
       router.push('/');
-    } catch (e) { setError(e.message); } finally { setLoading(false); }
+    } catch (e) { setError(friendlyMessage(e)); } finally { setLoading(false); }
   }
 
   async function sendOtpSignup() {
@@ -68,7 +69,7 @@ export default function LoginPage() {
     try {
       await apiSendOtp(phone);
       setOtpSent(true);
-    } catch (e) { setError(e.message); } finally { setLoading(false); }
+    } catch (e) { setError(friendlyMessage(e)); } finally { setLoading(false); }
   }
 
   async function verifyOtpSignup() {
@@ -93,7 +94,7 @@ export default function LoginPage() {
       dispatch(setCredentials(res));
       dispatch(fetchMe());
       router.push('/');
-    } catch (e) { setError(e.message); } finally { setLoading(false); }
+    } catch (e) { setError(friendlyMessage(e)); } finally { setLoading(false); }
   }
 
 

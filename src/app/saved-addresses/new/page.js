@@ -6,6 +6,7 @@ import { ArrowLeft, Briefcase, CheckCircle, Home, MapPin, Navigation } from 'luc
 import MapPicker from '@/components/MapPicker';
 import { api } from '@/lib/api';
 import { getAddresses, updateAddress, checkServiceability } from '@/lib/users';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 const LABELS = [
   { id: 'Home',  Icon: Home },
@@ -100,7 +101,7 @@ function DetailsStep({ location, onBack, onSave, isEdit }) {
         street: street.trim(), city: city.trim(), state: state.trim(), zip: zip.trim(),
       });
     } catch (e) {
-      setErr(e.message ?? 'Failed to save address');
+      setErr(friendlyMessage(e, 'Could not save the address. Please try again.'));
       setSaving(false);
     }
   }

@@ -5,6 +5,7 @@ import { Bell, CheckCircle, Package, ShoppingBag, Truck, XCircle } from 'lucide-
 import Shell, { PageHeader } from '@/components/Shell';
 import { api } from '@/lib/api';
 import { useAppSelector } from '@/redux/hooks';
+import { cancelReasonText } from '@/lib/friendlyError';
 
 function ordersToNotifs(orders) {
   const notifs = [];
@@ -65,7 +66,7 @@ function ordersToNotifs(orders) {
       notifs.push({
         id: `${order._id}-cancelled`,
         title: 'Order cancelled',
-        body: `${base} was cancelled.${order.cancelReason ? ' ' + order.cancelReason : ''}`,
+        body: `${base} was cancelled.${cancelReasonText(order.cancelReason) && ' ' + cancelReasonText(order.cancelReason)}`,
         type: 'cancelled',
         time: new Date(order.cancelledAt),
       });

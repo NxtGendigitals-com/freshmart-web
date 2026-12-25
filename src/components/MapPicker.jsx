@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, LocateFixed, MapPin, Navigation, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { loadGoogleMaps } from '@/lib/googleMaps';
+import { friendlyMessage } from '@/lib/friendlyError';
 
 const GMAPS_KEY      = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
 const DEFAULT_CENTER = { lat: 28.6139, lng: 77.2090 };
@@ -174,7 +175,7 @@ export default function MapPicker({ onConfirm, confirmLabel = 'Confirm Location'
     try {
       await onConfirm({ lat: center.lat, lng: center.lng, fullAddress, shortAddress, parsedAddr });
     } catch (e) {
-      setErr(e.message ?? 'Something went wrong');
+      setErr(friendlyMessage(e));
       setConfirming(false);
     }
   }

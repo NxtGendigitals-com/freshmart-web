@@ -1,12 +1,16 @@
+'use client';
+
+import { use } from 'react';
 import Link from 'next/link';
 import { Check, MapPin, Package, Phone, Receipt, Star, Truck } from 'lucide-react';
 import Shell from '@/components/Shell';
-import { getOrder } from '@/lib/orders';
+import CancelOrder, { RefundNote } from '@/components/CancelOrder';
+import { useLiveOrder } from '@/lib/useLiveOrder';
 import { STEP_DEFS, stepProgress } from '@/lib/orderStatus';
 import { productImageFor } from '@/lib/categoryAssets';
-import CancelOrderButton from './CancelOrderButton';
 import ReorderButton from './ReorderButton';
 import DeliveryOtp from './DeliveryOtp';
+import { cancelReasonText } from '@/lib/friendlyError';
 
 function fmt(s) {
   if (!s) return '';
@@ -27,11 +31,21 @@ function buildSteps(order) {
   }));
 }
 
-export default async function OrderDetailPage({ params }) {
-  const { id } = await params;
+// Rendered in the browser: the sign-in lives in localStorage, so a server render can
+// never load anyone's order.
+export default function OrderDetailPage({ params }) {
+  const { id } = use(params);
+  const { order, loaded, refresh } = useLiveOrder(id);
 
-  let order = null;
-  try { order = await getOrder(id); } catch {}
+  if (!loaded) {
+    return (
+      <Shell>
+        <main className="max-w-[1100px] mx-auto px-4 sm:px-8 py-24">
+          <span aria-label="Loading order" className="w-12 h-12 rounded-full border-4 border-tint border-t-primary animate-spin mx-auto block" />
+        </main>
+      </Shell>
+    );
+  }
 
   // Honest not-found state — no fabricated order.
   if (!order) {
@@ -63,9 +77,10 @@ export default async function OrderDetailPage({ params }) {
     .filter((i) => i.productId)
     .map((i) => ({ productId: i.productId, name: i.n, price: i.p, qty: i.q, coverImage: i.coverImage, category: i.category }));
 
-  const subtotal  = items.reduce((n, i) => n + i.p * i.q, 0);
+  const money     = (n) => Math.round(n * 100) / 100;
+  const subtotal  = money(items.reduce((n, i) => n + i.p * i.q, 0));
   const total     = order.totalAmount ?? order.total ?? subtotal;
-  const delivery  = Math.max(0, total - subtotal);
+  const delivery  = Math.max(0, money(total - subtotal));
   const placed    = fmt(order.createdAt) || '—';
   const cancelled = ['cancelled', 'failed'].includes(order.status);
 
@@ -79,8 +94,11 @@ export default async function OrderDetailPage({ params }) {
     <Shell>
       <main className="max-w-[1100px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
         <Link href="/orders" className="text-[13px] text-ink-3 hover:text-primary">← All orders</Link>
-        <h1 className="font-serif font-semibold text-[36px] tracking-tight mt-3">Order {order._id || id}</h1>
+        <h1 className="font-serif font-semibold text-[36px] tracking-tight mt-3">Order #{(order._id || id).slice(-6).toUpperCase()}</h1>
         <p className="text-ink-3 mt-1">Placed {placed}</p>
+
+        {/* First on the page: there may be only seconds left to use it. */}
+        <CancelOrder order={order} onChange={refresh} className="mt-6" />
 
         <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 mt-8">
           <div className="space-y-5">
@@ -94,7 +112,8 @@ export default async function OrderDetailPage({ params }) {
               {cancelled && (
                 <div className="bg-[#FFEBE6] text-accent rounded-[14px] px-4 py-3 text-[13.5px] font-semibold">
                   This order was {order.status === 'failed' ? 'not completed' : 'cancelled'}.
-                  {order.cancelReason ? ` (${String(order.cancelReason).replace(/_/g, ' ')})` : ''}
+                  {cancelReasonText(order.cancelReason) && ` ${cancelReasonText(order.cancelReason)}`}
+                  <RefundNote order={order} />
                 </div>
               )}
               <ol className="space-y-4">
@@ -125,7 +144,7 @@ export default async function OrderDetailPage({ params }) {
             ) : null}
 
             <div className="bg-white border border-line rounded-[24px] p-6">
-              <h2 className="font-serif font-semibold text-[20px] mb-3">{items.length} items</h2>
+              <h2 className="font-serif font-semibold text-[20px] mb-3">{items.length} {items.length === 1 ? 'item' : 'items'}</h2>
               <div className="divide-y divide-line">
                 {items.map((i, idx) => {
                   const img = productImageFor(i);
@@ -137,7 +156,7 @@ export default async function OrderDetailPage({ params }) {
                           : <img src={img.src} alt={i.category || ''} loading="lazy" className="w-3/5 h-auto object-contain" />}
                       </div>
                       <div className="flex-1 min-w-0"><div className="font-bold text-[14.5px] truncate">{i.n}</div><div className="text-[12.5px] text-ink-3">× {i.q}</div></div>
-                      <div className="font-serif font-bold text-[16px]">₹{i.p * i.q}</div>
+                      <div className="font-serif font-bold text-[16px]">₹{money(i.p * i.q)}</div>
                     </div>
                   );
                 })}
@@ -170,9 +189,6 @@ export default async function OrderDetailPage({ params }) {
               {reorderItems.length > 0 && <ReorderButton items={reorderItems} />}
               <Link href={`/orders/${id}/rate`} className="w-full h-11 rounded-xl bg-tint text-primary font-extrabold text-[13px] grid place-items-center inline-flex items-center justify-center gap-2"><Star size={14} /> Rate this order</Link>
               <Link href="/help-support/new" className="w-full h-11 rounded-xl border border-line bg-white font-bold text-[13px] grid place-items-center">Open a support ticket</Link>
-              {order?.status && !['delivered', 'cancelled'].includes(order.status) && (
-                <CancelOrderButton orderId={order?._id || id} />
-              )}
             </div>
           </aside>
         </div>

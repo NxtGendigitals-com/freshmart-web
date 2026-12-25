@@ -37,7 +37,7 @@ const FAQS = [
     qs: [
       {
         q: 'Can I cancel an order?',
-        a: 'Orders can be cancelled free within 60 seconds of placement, right from the order screen.',
+        a: 'Yes, free of charge from the order screen: any time until a store accepts your order, and for 60 seconds after it accepts. If you paid online, the full amount is refunded within 7 days.',
       },
       {
         q: 'What if something arrives damaged or wrong?',
