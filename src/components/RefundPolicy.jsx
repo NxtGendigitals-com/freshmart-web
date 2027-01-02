@@ -1,3 +1,5 @@
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
+
 /* Standard Refund & Cancellation Policy page — mirrors the format and styling of
    PrivacyPolicy.jsx for a consistent legal section. */
 
@@ -12,7 +14,7 @@ export default function RefundPolicy() {
       <p className="text-[14px] text-ink-3 mt-2">Last updated: 25 December 2026</p>
 
       <p className={P}>
-        This Refund &amp; Cancellation Policy explains how Khethan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;,
+        This Refund &amp; Cancellation Policy explains how Khetan Foods (&ldquo;Khetan Mart&rdquo;, &ldquo;we&rdquo;,
         &ldquo;our&rdquo;, or &ldquo;us&rdquo;) handles cancellations, returns, and refunds for orders placed through the Khetan Mart website,
         mobile application, and related services (together, the &ldquo;Platform&rdquo;). Because we deliver fresh groceries and perishable
         goods, some conditions apply to keep the process fair for everyone.
@@ -63,7 +65,8 @@ export default function RefundPolicy() {
       <h2 className={H2}>5. Contact</h2>
       <p className={P}>
         For any refund or cancellation request, please contact us at{' '}
-        <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a> or through the Help &amp; Support
+        <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a>, by phone at{' '}
+        <a href={SUPPORT_PHONE_HREF} className="text-primary font-semibold">{SUPPORT_PHONE}</a>, or through the Help &amp; Support
         section in the app. We aim to acknowledge requests within 24 hours.
       </p>
     </main>

@@ -1,3 +1,5 @@
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
+
 /* Standard Privacy Policy page — plain title, last-updated line, an intro, and
    sections with bold headings written as readable paragraphs. Mirrors the format
    and styling of TermsAndConditions.jsx for a consistent legal section. */
@@ -125,6 +127,7 @@ export default function PrivacyPolicy() {
         <li><strong>Registered address:</strong> India</li>
         <li><strong>Grievance Officer:</strong> The Grievance Officer, Khetan Mart</li>
         <li><strong>Email:</strong> <a href="mailto:info@khetanmart.com" className="text-primary font-semibold">info@khetanmart.com</a></li>
+        <li><strong>Phone:</strong> <a href={SUPPORT_PHONE_HREF} className="text-primary font-semibold">{SUPPORT_PHONE}</a></li>
         <li><strong>Support:</strong> via the Help &amp; Support section in the app</li>
       </ul>
     </main>

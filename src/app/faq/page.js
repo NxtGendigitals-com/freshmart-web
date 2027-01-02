@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Shell from '@/components/Shell';
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
 
 const FAQS = [
   {
@@ -89,7 +90,8 @@ export default function FaqPage() {
 
         <p className="text-[14.5px] text-ink-2 leading-[1.7] mt-12">
           Still stuck? Reach us at{' '}
-          <a href="mailto:info@khetanmart.com" className="text-primary font-bold">info@khetanmart.com</a>{' '}
+          <a href="mailto:info@khetanmart.com" className="text-primary font-bold">info@khetanmart.com</a>, call{' '}
+          <a href={SUPPORT_PHONE_HREF} className="text-primary font-bold">{SUPPORT_PHONE}</a>,{' '}
           or open a ticket from <Link href="/help-support" className="text-primary font-bold">Help &amp; Support</Link>.
         </p>
       </main>

@@ -6,6 +6,7 @@ import { ChevronRight, HelpCircle, MessageCircle, Send } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { getMyQueries, submitQuery } from '@/lib/support';
 import { friendlyMessage } from '@/lib/friendlyError';
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
 
 function relTime(iso) {
   if (!iso) return '';
@@ -68,6 +69,9 @@ export default function HelpSupportPage() {
                 <p className="font-extrabold text-[14.5px] text-ink">How can we help?</p>
                 <p className="text-[12.5px] text-ink-3 mt-0.5 leading-[1.6]">
                   Write your query below and our team will respond shortly.
+                </p>
+                <p className="text-[12.5px] text-ink-3 mt-1.5">
+                  Or call us at <a href={SUPPORT_PHONE_HREF} className="text-primary font-bold">{SUPPORT_PHONE}</a>
                 </p>
               </div>
             </div>

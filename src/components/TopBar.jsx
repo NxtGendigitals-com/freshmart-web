@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Clock, MapPin, Phone, Sparkles } from 'lucide-react';
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
 
 export default function TopBar({ message }) {
   return (
@@ -12,7 +13,7 @@ export default function TopBar({ message }) {
         </div>
         <div className="hidden sm:flex items-center gap-6 opacity-85">
           <Link href="/orders" className="hover:opacity-100">Track order</Link>
-          <Link href="/help-support" className="hover:opacity-100 inline-flex items-center gap-1.5"><Phone size={11} /> +91 80-4567-1234</Link>
+          <a href={SUPPORT_PHONE_HREF} className="hover:opacity-100 inline-flex items-center gap-1.5"><Phone size={11} /> {SUPPORT_PHONE}</a>
           <a href="#" className="hidden md:inline-flex items-center gap-1.5 hover:opacity-100"><Sparkles size={11} className="text-accent-warm" /> Become a vendor</a>
         </div>
       </div>

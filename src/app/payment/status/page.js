@@ -3,13 +3,14 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, Clock, RefreshCw, XCircle } from 'lucide-react';
+import { Check, Clock, RefreshCw, Smartphone, XCircle } from 'lucide-react';
 import Shell from '@/components/Shell';
 import { useAppDispatch } from '@/redux/hooks';
 import { clearCart } from '@/redux/slices/cartSlice';
 import { useActiveOrder } from '@/lib/activeOrderContext';
 import { checkPaymentStatus, createPaymentOrder, REFUND_ETA } from '@/lib/orders';
 import { friendlyMessage } from '@/lib/friendlyError';
+import { appReturnUrl, isAppPayment } from '@/lib/appPayment';
 
 const POLL_MS = 2500;
 const MAX_TRIES = 16; // ~40s, then stop spinning and say so honestly
@@ -20,8 +21,38 @@ const PLAIN_BTN = 'h-[52px] px-6 rounded-[13px] border-[1.5px] border-line bg-wh
 export default function PaymentStatusPage() {
   return (
     <Suspense fallback={null}>
-      <Inner />
+      <Chooser />
     </Suspense>
+  );
+}
+
+function Chooser() {
+  const sp = useSearchParams();
+  const txnId = sp.get('txnId');
+  const orderId = sp.get('orderId');
+  // Read after mounting: the browser's storage isn't there while the page is prerendered.
+  const [fromApp, setFromApp] = useState(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setFromApp(Boolean(orderId) && isAppPayment(txnId)); }, [orderId, txnId]);
+  if (fromApp === null) return null;
+  return fromApp ? <BackToApp orderId={orderId} txnId={txnId} /> : <Inner />;
+}
+
+/** The app knows the result; this browser isn't signed in, so it must not guess one. */
+function BackToApp({ orderId, txnId }) {
+  const href = appReturnUrl(orderId, txnId);
+  useEffect(() => { window.location.href = href; }, [href]);
+  return (
+    <main className="max-w-[640px] mx-auto px-4 py-20 text-center">
+      <Panel
+        icon={<Smartphone size={34} />}
+        tone="bg-tint text-primary"
+        title="Go back to the app"
+        actions={<a href={href} className={PRIMARY_BTN}>Open Khetan Mart app</a>}
+      >
+        Your payment result and your order are in the Khetan Mart app. You can close this page.
+      </Panel>
+    </main>
   );
 }
 

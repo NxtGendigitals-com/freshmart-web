@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, Mail } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Mail, Phone } from 'lucide-react';
 import Logo from './Logo';
 import GetAppLinks from './GetAppLinks';
+import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/lib/contact';
 
 const LINK_GROUPS = [
   {
@@ -87,6 +88,10 @@ export default function Footer() {
                 <Mail size={15} strokeWidth={2.2} className="text-accent-warm" />
                 info@khetanmart.com
               </a>
+              <a href={SUPPORT_PHONE_HREF} className="flex items-center gap-2.5 hover:text-accent-warm">
+                <Phone size={15} strokeWidth={2.2} className="text-accent-warm" />
+                {SUPPORT_PHONE}
+              </a>
             </div>
           </div>
 
@@ -113,7 +118,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/12 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 Khethan Foods</span>
+          <span>© 2026 Khetan Foods</span>
           <span className="font-mono text-[11px]">FSSAI 10020043000123 · Harda, M.P.</span>
           <span className="flex items-center gap-2">
             <Link href="/privacy-policy" className="hover:text-accent-warm">Privacy</Link>
